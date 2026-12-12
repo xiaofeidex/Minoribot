@@ -18,3 +18,6 @@ Desktop.ini
 *.log
 # ---- 开发过程截图（体积大，按需单独提供）----
 docs/*.png
+
+# ---- 服务运行期产物 ----
+server/logs/
