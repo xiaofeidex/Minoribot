@@ -1,0 +1,89 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "minori.moc3",
+    "Textures": [
+      "texture_00.png"
+    ],
+    "Physics": "minori.physics3.json",
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motions/w-normal03-pose.motion3.json",
+          "FadeInTime": 0.7,
+          "FadeOutTime": 0.7
+        },
+        {
+          "File": "motions/w-normal01-pose.motion3.json",
+          "FadeInTime": 0.7,
+          "FadeOutTime": 0.7
+        }
+      ],
+      "TapHead": [
+        {
+          "File": "motions/w-normal01-tilthead.motion3.json",
+          "FadeInTime": 0.5,
+          "FadeOutTime": 0.7
+        },
+        {
+          "File": "motions/w-normal01-nod.motion3.json",
+          "FadeInTime": 0.5,
+          "FadeOutTime": 0.7
+        }
+      ],
+      "TapBody": [
+        {
+          "File": "motions/w-normal03-blushed.motion3.json",
+          "FadeInTime": 0.5,
+          "FadeOutTime": 0.7
+        },
+        {
+          "File": "motions/w-normal01-glad.motion3.json",
+          "FadeInTime": 0.5,
+          "FadeOutTime": 0.7
+        }
+      ],
+      "Gesture": [
+        {
+          "File": "motions/w-cute13-angry.motion3.json",
+          "FadeInTime": 0.4,
+          "FadeOutTime": 0.6
+        }
+      ],
+      "Face": [
+        {
+          "File": "faces/face_wink_01.motion3.json",
+          "FadeInTime": 0.25,
+          "FadeOutTime": 0.35
+        },
+        {
+          "File": "faces/face_sparkling_01.motion3.json",
+          "FadeInTime": 0.25,
+          "FadeOutTime": 0.35
+        },
+        {
+          "File": "faces/face_doya_01.motion3.json",
+          "FadeInTime": 0.25,
+          "FadeOutTime": 0.35
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    }
+  ]
+}

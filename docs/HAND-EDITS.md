@@ -1,0 +1,414 @@
+# 手改记录（直接改产物，没有源码工程）
+
+> 这台机器上没有源码工程（无 `src\` / `tools\` / `deploy\`），所以以下都是**直接改构建产物**。
+> 如果以后拿到源码，需要把这些改动同步回 `src/` 对应片段，否则下次 `build.mjs` 会覆盖掉。
+
+## 2026-12-03
+
+### 1. 新增 KTV 歌词页（MMJ 全 94 首）
+
+| 文件 | 说明 |
+|---|---|
+| `ktv.html` | 新页面，复用站内页头/页脚/播放器/聊天窗，`?id=<musicId>` 指定曲目 |
+| `assets/css/ktv.css` | 页面专属样式，只作用于 `.page-ktv`，**未改 `main.css`** |
+| `assets/js/ktv.js` | 播放 / 歌词 / 卡面 / 双行字幕逻辑 |
+| `assets/data/ktv/<id>.json` | 94 首歌的歌词（来自 unipjsk 的 sekai-lyrics 数据） |
+| `assets/data/ktv-index.json` | 歌曲索引，94 首（曲名 / 作曲 / 曲绘 / 音源 / introSkip） |
+| `assets/data/ktv-cards.json` | 卡面池，26 个角色 / 306 张（`member_cutout`） |
+| `assets/data/ktv-colors.json` | 26 个角色的中文名 / slug / 官方形象色 |
+| `assets/img/avatars/*.png` | 26 个圆形头像（96×96，来自游戏 SD 立绘） |
+
+- 页面入口：`/ktv.html?id=<id>`；不带参数时默认 550（shake it!）
+- 数据构建方法与「全曲库」扩展方案见 `docs/ktv-kit/`（含脚本与任务书）
+- 未改动其它页面
+
+### 2. KTV 字幕：日文多人句改成「单字分色」
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | `renderSegment` 新增 `byCharacters()`：一个 segment 有多个演唱者、且文本没有空格（日文）时，按「字 / 注音组」轮流取演唱者颜色；有空格（英文）仍按词分配 |
+| `assets/css/ktv.css` | 单字 span 之间不加字距（`.ktv-char`） |
+
+### 3. KTV 字幕：多人同句 → 整句按应援色上下渐变
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | `lineGradient()`：按演唱者出场顺序生成 N 等分的竖向渐变（`--lg`），加 `.is-linegrad`；去掉之前「每个字各自上下渐变」的 `--cg1/--cg2` 与 `lighten()` |
+| `assets/css/ktv.css` | `.is-linegrad .ktv__text` 用 `background-image: var(--lg)` + `background-clip:text`；行内子元素全部透明化；`text-shadow: none` |
+
+### 3b. KTV 字幕：改成「字上下渐变」（已废弃）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | 新增 `lighten()`；每个 segment chunk 额外输出 `--cg1`（上端色）/`--cg2`（下端色） |
+| `assets/css/ktv.css` | 字幕 span 用 `linear-gradient(180deg)` + `background-clip:text` 做上下渐变；**必须 `text-shadow:none`**，否则白色描影会把渐变冲淡；注音 `rt` 保持实色 |
+
+### 3c. 全曲统一切到「世界版」+ 分词兜底
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv/*.json` | 10 首重新生成：歌词原本是 vs / an / af 版，统一改成 sekai 版（音频与演唱者） |
+| `assets/data/ktv-index.json` | 这 10 首带 `"segFallback": true` |
+| `docs/ktv-kit/scripts/build_all.py` | `build_all.py` 增加 sekai 版本优先级 + 兜底重写 performers/segments |
+
+- 受影响的 10 首：10 / 11 / 188 / 354 / 361 / 366 / 400 / 730 / 742 / 797
+- 这些歌的**逐句分词**公开数据里没有（pjsk.moe 只有歌词文本），所以每行按「世界版全员」上色
+
+### 3d. 9 首改用「世界版分词」（pjsk.moe 背后的接口）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv/{10,11,188,354,361,366,400,730,742}.json` | performers / segments / ruby / translation 换成 SEKAI Version 的逐句分词；时间轴沿用原文件 |
+| `docs/ktv-kit/scripts/fetch_sekai_lyrics.py` | 新增：从 `translation.exmeaning.com/.../music_<id>.json` 取 `kind == "sekai"` 的版本并覆盖 |
+
+- 现在 94 首里 **93 首**都有真实世界版分词
+- 只剩 **797 ラプラスショコラ** 没有（该曲在世界版渲染数据里没有演唱者标注），继续用全员兜底
+
+### 3e. 前奏跳过的兜底
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | 抽出 `applyIntroSkip()`，在 `loadedmetadata / canplay / durationchange / play` 和进页面时（含 400ms、1500ms 两次补调）都执行；缓存命中导致事件错过时也能把播放点挪到 `introSkip` 并刷新时间显示 |
+
+### 3f. 修 361《きゅうくらりん》第 56 秒两句颠倒
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv/361.json` | 重生成：按**行号**对齐（不是按文本），时间轴取 jp-master 原始文件；顺序变成 空っぽが埋まらないこと → 全部ばれてたらどうしよう（与官方一致） |
+| `docs/ktv-kit/scripts/fix_by_index.py` | 新增：专门修「副歌有重复句导致按文本对齐配错」的歌 |
+| `docs/ktv-kit/scripts/fetch_sekai_lyrics.py` | 行数一致时改为按行号对齐，避免同类问题 |
+
+### 3g. 用游戏版 LRC 校正全曲时间轴
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv/*.json`（80 首） | start/end 改为按 `game.lrc` 重排（字符流插值），`timingSource: "game.lrc"` |
+| `docs/ktv-kit/scripts/retime_from_lrc.py` | 新增：拉 `lyrics/<id4>/game.lrc`，按字符位置重算每行时间 |
+
+- 修掉「两句共用一个时间点 → 前一句一闪而过」的问题（361 的 0:56 与 1:31 都属此类）
+- 另 14 首因 LRC 缺失/文本差异大未重排：11, 13, 252, 405, 431, 494, 530, 550, 554, 57, 621, 629, 693, 764
+- 重建了 `ktv-index.json`（introSkip 依赖首句时间）
+
+### 3h. 修「同时开始的多句被顶掉」（MOTTO!!! 少句）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | 新增 `groupAt()`：同一时刻（相差 <0.15s）开始的多句归为一组，字幕里合并成一行显示；`setCurrent` 改为接收行号数组 |
+| `assets/data/ktv/{405,57,252,431,530,764}.json` | 按 `game.lrc` 的文本+时间轴重建（我们的转录和官方差异太大），分词按相似度继承 |
+
+- 405 原来 44 行里有 7 处「多句同一时间点」，导致 ハイタッチ / みんなすごい 等句子在字幕里根本轮不到显示；现在 45 行全部按 LRC 顺序出现
+- 551 之后索引已重建
+
+### 3i. 预读行显示窗口（682「1:13 多一句」）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | `groupAt()`：预读行只在下一句开始前 **2.5 秒**内出现；下一句文字和当前句完全相同时不预读 |
+
+- 682 的数据与 unipjsk 完全一致（都是 29 行、同一句在 1:06 与 1:12 各出现一次），问题出在显示逻辑：下一句在 1:20 却从 1:12 就一直挂在预读行上
+
+### 4. 歌曲一览：点曲绘 → 进 KTV
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/songs.js` | 点曲绘原来是「播放 / 暂停」，改为跳转 `ktv.html?id=<id>`；同步改 aria-label，删掉已失效的 jackets.href 赋值 |
+| `songs.html` | 首屏文案补一句「点曲绘进去唱 KTV 歌词」；`songs.js` 版本号 → `?v=mw7aboe4` |
+
+### 5. 使用帮助 · 抓包教程补链接
+
+| 文件 | 改动 |
+|---|---|
+| `help.html` | `#capture` 一节：第 2 步文案改为 HarukiProxy V3；底部按钮区新增「Android 抓包教程（HarukiProxy V3）」「全部抓包方式」两个外链 |
+
+- 新增外链：`https://neo.haruki.seiunx.com/haruki-proxy/android.html`、`https://neo.haruki.seiunx.com/haruki-proxy/`
+
+---
+
+## 2026-12-04
+
+### 6. KTV 前端视觉重构 + 新建全曲点歌台（前后端分工 · 前端部分）
+
+| 文件 | 改动 |
+|---|---|
+| `ktv.html` | 重构页面结构：去掉冗余大 Hero 改为紧凑顶部面包屑+操作栏；曲目头补齐动态版本/团体/全员兜底徽章及「上一首 / 下一首」；新增「快速换歌」侧滑抽屉；控制栏升级为可拖动进度条（带前奏起唱区间标示与悬浮时间预览）、音量静音控制与胶囊式「注音/译文/罗马音」开关；歌词表头新增演唱者图例（点击筛选对应角色歌词）与「回到当前句」按钮；资源版本号更新至 `ktv.css?v=28` / `ktv.js?v=27` |
+| `ktv-list.html` | 新增 KTV 全曲点歌台页面：读取 `assets/data/ktv-index.json`，支持曲名/作曲/编号搜索（`/` 快捷键）、6 团+版本筛选、排序、随机点歌、分批渐进渲染（适配 726 首全曲库） |
+| `assets/css/ktv.css` | 全面重绘浅色/深色主题视觉，仅作用于 `.page-ktv` 与 `.page-ktv-list`（未改 `main.css`）；新增柔焦曲绘氛围底、随当前演唱者应援色联动的舞台环境光、**非演唱角色保留彩色+暗淡微柔焦景深（去掉黑白滤镜）**、双层 KTV 左→右扫色层、移动端 390px 窄卡防截断圆点优化与 `prefers-reduced-motion` 支持；播放页隐藏冲突的悬浮背景音乐唱片 |
+| `assets/js/ktv.js` | 严格保留全部渲染规则（括号不拆、日文单字分色、多人 180° 竖向渐变无描影、双行交替+2.5s 预读、同时间句合并、前奏三处兜底、`getBoundingClientRect` 居中滚动），新增全 26 角色内置兜底 + GUMI 等客串演唱者舞台支持、**60fps 句内卡拉OK扫色进度（260 首含 `words[]` 走逐字精确插值，其余 466 首按句起止平滑扫色，并兼容多行逐行 polygon 扫色）**、深色渐变变量 `--lg-dark`、播放时自动暂停站内 `HHPlayer`、拖动进度条、音量/开关偏好持久化、卡面与曲绘断网降级、快速换歌抽屉 |
+| `assets/js/ktv-list.js` | 新增点歌台脚本（48 首分批 + `IntersectionObserver` 自动加载、搜索/筛选/排序/随机点歌） |
+| `songs.html` | 首屏徽章区新增「KTV 全曲点歌台」跳转按钮（`ktv-list.html`） |
+| `docs/CODEX-HANDOFF.md` | 新增前后端分工与 JSON 数据契约文档 |
+
+### 7. KTV 全曲库 726 首数据构建与运维加固（Codex 侧）
+
+- 全站 726 首入库（`assets/data/ktv/*.json` + `assets/data/ktv-index.json` 含 `unit` 7 分类标签与 `vocalType`），新增校验脚本 `docs/ktv-kit/scripts/verify_data.py`。
+- `web.config` 补充 `<hiddenSegments><add segment="server" /></hiddenSegments>`；`ops/restart.ps1` 升级为命令行匹配 + `taskkill /T /F` 杀进程树（保留 UTF-8 BOM）。
+
+### 8. KTV 进阶交互 + 官方 BPM 同步 + 全站 726 首 100% 音节级逐字轴
+
+| 文件 | 改动 |
+|---|---|
+| `ktv.html` / `ktv-list.html` | 静态资源版本号更新至 `ktv.css?v=31` / `ktv.js?v=33`；舞台字幕区新增 `#ktv-countdown` 4 拍起唱倒数圆点（采用透明显隐占位，杜绝显隐时歌词上下跳动） |
+| `assets/css/ktv.css` | 非演唱卡面移除黑白滤镜改为彩色暗淡微柔焦景深；独立右上角 `button.ktv-cast__swap` 换卡按钮；点击角色卡本体触发全网页范围演唱会荧光打 call 特效（`.ktv-fx-screen` + 扩散波纹 + 18 颗四叶草/星芒/音符粒子 + 浮出角色气泡）；双层 KTV 逐字扫色与 4 拍倒数圆点打拍灭灯波纹动效（`@keyframes ktv-beat-drop`） |
+| `assets/js/ktv.js` | 鼠标悬停卡面区自动锁布局（只切换清晰/亮暗与发光边框，移出后平滑跟进，彻底防止换卡按钮跑位）；暂停单击歌词仅定位预览不起播（双击起播）；仅对含真实 `words[]` 的行启用逐字扫色，并加入**零延迟平滑缓冲扫色**（亚帧平滑时钟 + 连唱字间延音自动桥接 + `±160ms` 零相位对称高斯缓冲核 + `35ms` 音频管线视觉前瞻 + 居中 6% 液态羽化前沿 + 换行行数缓存）；4 拍倒数圆点按**植树问题**严格同步官方 `bpm` 与首字真实开唱点（提前 1 拍全亮准备 → 4 拍依次爆闪熄灭 → 末灯灭后等满 1 拍正好开唱，前奏跳过点自动留足 4.75 拍空间） |
+| `docs/ktv-kit/scripts/backfill_words.py` | 新增：从 `jp-master` 回填 611 首原有逐字轴，并修复 `550 shake it!` 等 7 首被 `game.lrc:line` 切坏的时间轴（同时修复 `fetch_sekai_lyrics.py` 保留 `words[]`） |
+| `docs/ktv-kit/scripts/fetch_bpm.py` | 新增：从官方谱面文件（`music_score/<id4>_01/easy`）提取 725/726 首精确 BPM 写入 `ktv-index.json` |
+| `docs/ktv-kit/scripts/align_words_gpu.py` | 新增：基于本机 RTX 4070 SUPER + `mms-300m-1130-forced-aligner` 跑单句窗口约束 CTC Viterbi 强制对齐（评测 `#10` 中位误差 47.9ms、`#22` 72.7ms），78.6 秒零失败补齐剩余 115 首（3,464 行），并内置 `--sanitize-only` 清洗重复喊词双峰断层（含 `550` 第 15/23/36 行等 73 处异常断层）与 974 处句尾越界拖尾，达成全站 **726 / 726 首 100% 真实逐字轴** |
+
+---
+
+### 9. 全曲库并入「歌曲一览」，取消独立点歌台（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `songs.html` | **用原 `ktv-list.html` 重建**：h1「歌曲一览」、面包屑 首页 > 歌曲一览、说明文案改写、去掉「MMJ 难度一览」按钮与页脚重复的「KTV 点歌台」条目；`body` 用 `page-songs`；脚本改为 `main.js` + `chat.js` + `ktv-list.js?v=1`（不再加载 `songs.js`） |
+| `ktv-list.html` | 改为**跳转页**（`meta refresh` + `location.replace` + `canonical` + `noindex`），旧链接/书签不 404 |
+| `assets/css/ktv.css` | 点歌台样式作用域 `.page-ktv-list` → **`.page-songs`**（62 处）；版本 `v=31` → `v=32`（`songs.html` / `ktv.html` 同步引用） |
+| `ktv.html` | 所有返回链接 `ktv-list.html` → `songs.html`；文案「返回点歌台」→「返回歌曲一览」；面包屑改为 首页 > 歌曲一览 > 曲名；`ktv.js?v=33` → `v=34` |
+| `assets/js/ktv.js` | 两处「点歌台」提示文案改为「歌曲一览」 |
+| `assets/js/ktv-list.js` | 头部注释更新（页面名改为 songs.html） |
+
+- `assets/js/songs.js` 目前**不再被任何页面引用**（文件保留，便于回滚）
+- `assets/data/music.json` 仍被 `main.js` / `ktv.js` 兜底使用，**不要删**
+
+### 10. 歌曲数量对齐官方 738 首 + 恢复谱面跳转（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv-index.json` | 按官方 master 重建：**738 首**（= musicTags 745 − limitedTimeMusics 7）；新增 `tags[]`（多团体归属）、`difficulties[]`（easy..master 等级与物量）、`chartBgm`；14 首纯音乐标 `noLyrics` |
+| `docs/ktv-kit/scripts/rebuild_index.py` | 新增：一键重建索引（官方标签 / 难度 / 谱面音源），替代旧 build_all 的索引生成 |
+| `assets/js/ktv-list.js` | 团体筛选改为**多标签归属**；卡片新增 5 档难度标签（可点选）+「谱面」跳转（chartview 预览）；纯音乐卡片显示「纯音乐 / 无歌词」且不可进 KTV |
+| `assets/css/ktv.css` | 新增难度标签 / 谱面链接 / 纯音乐卡片样式；`v=32` → `v=33` |
+| `songs.html` | `ktv-list.js?v=1` → `v=2` |
+
+**数量对齐结果（与 unipjsk 完全一致）**
+
+| | 我们 | unipjsk |
+|---|---|---|
+| 全部 | 738 | 738 |
+| VIRTUAL SINGER | 477 | 477 |
+| MORE MORE JUMP! | 94 | 94 |
+| Leo/need | 93 | 93 |
+| Vivid BAD SQUAD | 93 | 93 |
+| Wonderlands×Showtime | 92 | 92 |
+| 25時、ナイトコードで。 | 92 | 92 |
+| 其他 | 51 | 51 |
+
+- 之前 726 首 / MMJ 82 的原因：① 按演唱角色推断 unit（39 首错标）② 14 首纯音乐因无歌词被跳过 ③ 混入 2 首限时下架曲（388、709）
+- 谱面链接规则：`chartview.unipjsk.com/preview?musicId=&sus=music_score/<id4>_01/<diff>&bgm=<vs_id4_01 或 in_id4_01>&cover=<曲绘>&offset=9000&playLevel=...`
+
+### 11. KTV 卡面：去掉右上角「换卡」按钮，恢复点击卡面换卡（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | 删除 `button.ktv-cast__swap` 及其事件；卡面本体 click / Enter / Space → 换一张随机卡面；应援打 call 特效移到**角色名**上（点名字触发，不冲突）；`v=34` → `v=35` |
+| `assets/css/ktv.css` | 删除 `.ktv-cast__swap` 全部样式（桌面 + 手机端媒体查询），`v=33` → `v=34` |
+| `ktv.html` | 提示文案改为「点击歌词定位（双击起播） · 点击卡面换卡 · 点角色名应援」 |
+
+- 换卡逻辑复用 `pickCard(cid, currentAsset)`，避免换到同一张
+- 手机端同样生效，无横向溢出
+
+### 12. 换卡同时应援 + 未演唱卡面改灰度（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | 点击卡面 = **换卡 + 同时触发应援打 call 特效**（原来只换卡、应援挂在角色名上，已移除名字上的绑定）；`v=35` → `v=36` |
+| `assets/css/ktv.css` | 未演唱卡面 `brightness(.62) saturate(.88) blur(1.8px)` → **`grayscale(1) brightness(.74)`**（去掉模糊，改灰度）；悬停 `grayscale(.85) brightness(.86)`；演唱中 `grayscale(0)` 全彩；`v=34` → `v=35` |
+| `ktv.html` | 提示文案改为「点击歌词定位（双击起播） · 点击卡面换卡并应援」 |
+
+- 舞台背景那层 `blur(42px)` 是氛围光晕，与卡面无关，保留
+
+### 13. 多人同句渐变配色与单人句对齐（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | `buildGradientStops()`：浅色主题 `shade(color, 0.22)` → **`shade(color, 0.08)`**（与单人句 `--co` 完全一致）；深色主题 `lift(color, 0.12)` → **原色 `color`**（与深色单人句 `--c` 一致）；`v=36` → `v=37` |
+
+- 原来多人句比单人句多压暗 14%，看起来"颜色变深、不是应援色"；现在两种句子的取色规则统一
+- 实测：《ノーモアフィクション》多人句渐变 `#EB9CBC`（愛莉）/`#8DDDBC`（雫），与同曲单人句 `rgb(141,219,188)` 一致；3 人句 `#EB5E8D / #00ACCB / #2FBCAC` = 三色各压暗 8%
+- 未演唱部分仍是 `--base` 30% 透明度（卡拉OK进度），不是配色问题
+
+### 14. 歌词配色改 100% 官方应援色 + 黑色描边（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | `textColorOf()` / `overlayColorOf()` / `buildGradientStops()` 全部返回**官方原色**（去掉 26% / 8% / 22% 的压暗）；`v=37` → `v=38` |
+| `assets/css/ktv.css` | 新增黑色描边：`.ktv__row.is-current .ktv__text { -webkit-text-stroke: var(--lyr-stroke, 2.6px) rgba(26,18,30,.85); paint-order: stroke fill }`；注音 `rt` 描边取 45%；歌词列表当前行 `.ktv-line__jp` 描边 1.3px/.62；深色主题描边 `rgba(12,8,16,.85)`；`v=35` → `v=36` |
+
+- 描边用 `paint-order: stroke fill`，描边压在字形下层，笔画不会变细
+- 粗细试过 1.15px（太细）/ 4px（太粗、吃掉颜色），最终 **2.6px**
+- 卡拉OK 未唱层（`.ktv__text--base`，30% 透明度）自动继承描边，随进度一起淡出淡入
+- 可读性由描边保证后，颜色终于等于官方应援色：愛莉 `#FFAACC`、雫 `#99EECC`、多人渐变 `#FFAACC → #99EECC`
+
+### 15. 描边改到「叶子字形」上 + 幽灵层也描边（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/css/ktv.css` | 描边从 `.ktv__text`（外层）移到 `.ktv-seg`（叶子字形）和 `rt`；`--lyr-stroke: 2.2px`、`rgba(26,18,30,.86)`；幽灵层恢复描边、透明度 0.34；`v=39` → `v=41` |
+
+**为什么要移到叶子层**：外层 `.ktv__text` 里已经有一堆 `<span class="ktv-seg">`，
+描边写在容器上时，容器和每个内部 span 会各画一次描边 → 同一条笔画画两遍，
+出现「双轮廓 / 重影」，而且多人句（渐变 + 双层结构）比单人句更明显。
+
+**幽灵层（`.ktv__text--base`，未唱部分）也描边**：之前为了消除重影把它关掉了，
+现在描边只画一遍，已唱/未唱都能有干净的轮廓。
+
+**描边粗度的取舍**（实测同一字号 34px）：
+
+| 描边 | 观感 |
+|---|---|
+| 1.15px | 太细，轮廓几乎看不见 |
+| **2.2px** | 轮廓清楚，填色（官方应援色）还能看到，幽灵层也清晰 |
+| 2.8px | 轮廓更重，填色开始被吃掉 |
+| 4px | 填色基本被盖光，字变成纯黑块 |
+
+改宽度只需动 `.page-ktv .ktv__row.is-current { --lyr-stroke: 2.2px }` 一个值。
+
+### 16. 字幕区背景改为「卡面倒影 + 虚化」，描边改柔和（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `ktv.html` | `.ktv__overlay` 内新增 `<div class="ktv__reflection" id="ktv-reflection">`；`ktv.js?v=40/41`、`ktv.css?v=42` |
+| `assets/js/ktv.js` | 新增 `syncReflection()`：把当前卡面图复制到倒影层（宽度跟随演唱者放大），在 `buildCast` / 换卡 / 切演唱者时同步；带变更缓存，避免每句重建闪烁 |
+| `assets/css/ktv.css` | 倒影层：`filter: blur(20px) saturate(1.35)`、`opacity: .72`、单图 `transform: scaleY(-1)` 做镜像、向下 mask 淡出；字幕行 `z-index: 1` 压在倒影上。描边从 2.2px/86% 调柔到 **1.9px / 60%**（`rgba(38,28,46,.6)`） |
+
+**为什么要单图翻转**：一开始给容器加 `scaleY(-1)`，容器会翻到面板外面（实测渲染到 y=423，面板从 y=585 开始），被 `overflow:hidden` 裁掉只剩 1px。改成每张 `img` 自身 `scaleY(-1)` 后，镜像内容仍在盒子里。
+
+- 倒影用的是卡面**彩色原图**（不是灰度后的显示效果），所以非演唱角色也会贡献颜色，和参考站一致
+- 有了彩色虚化背景衬托，描边可以调浅，不再需要压到发黑
+
+### 17. 合并两版精华：卡面倒影 + 双层动漫描边大字 + `.ktv-rb` 修复注音吞色（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `ktv.html` / `songs.html` | 保留 738 首全曲库并入 `songs.html`、5 档难度与谱面跳转、`#ktv-reflection` 卡面倒影、点击卡面换卡并应援；清理 `ktv.html` 页脚重复的「歌曲一览」条目；资源版本号升级至 `ktv.css?v=45` / `ktv.js?v=44` |
+| `assets/css/ktv.css` | 在上方卡面实时倒影（`.ktv__reflection`）上叠加细腻演唱会网点层（`.ktv__overlay::before`）；将舞台歌词升级为**双层动漫描边结构**（底层 `.ktv__text--base` 纯白字心 + `paint-order: stroke fill` 深色外描边 `--lyr-stroke: 5.0px` + 柔光外晕，顶层 `.ktv__text--fill` 零描边 100% 纯正官方应援色丝滑扫色，彻底杜绝双轮廓/重影与未唱灰糊）；预读下一句升级为纯白字心+清晰深色外描边，且字号与当前句协调（`1.92rem` vs `2.12rem`）、行槽 `min-height: 4.1rem` + `.ktv__stage-trans.is-empty` 透明占位，切句全程 0px 跳动；多人渐变绑在 `.ktv-rb` 与 `rt` 各自独立 `inline` 字心盒子上；**卡面动效全链路拉齐**：去掉与主线程 `flex-grow` 产生 1~2 帧相位错位的 `img transform:scale`，统一卡框/滤镜/描边/名签/倒影为同一条 `0.42s cubic-bezier(0.25, 1, 0.5, 1)` 曲线，卡面区高度调至 `330px`、`is-singing` `flex-grow: 1.8` 避免 `338×338` 正方形卡面半途突兀缩放 |
+| `assets/js/ktv.js` | 保留点击卡面「换卡 + 应援」；升级 `syncReflection()` 为**就地更新 `flexGrow` 与 `src`**（不再 `innerHTML` 销毁重建），并与悬停锁布局联动，实现倒影与上方卡面同速丝滑同步滑动；合入 `.ktv-rb` 正文/注音分箱渲染与 `vividColor()`/`buildGradientStops()` 独立色带算法（彻底根治多人同句「注音吞掉首位角色粉色」与折行偏色）；`groupAt()` 新增短换气保持逻辑（`<1.8s` 呼吸间隔保持旧句直至下句无缝接棒，彻底消除如 `Tell Your World` `0.46s` 间隙中旧句/角色卡闪没跳变的问题）；并在 `state.songs` 中过滤 `noLyrics` 纯音乐，确保上一首/下一首/快速换歌抽屉/随机一首只切有歌词的 724 首 KTV 曲目 |
+
+### 18. 更新日志补 v2.0（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `changelog.html` | 顶部新增 **v2.0 / 2026-12-04**「KTV 全曲库上线：738 首都能唱了」，7 条精简说明；原 v1.9 条目去掉 `tl-item--current` 高亮 |
+
+- 内容覆盖本轮：738 曲对齐、歌曲一览并库、难度标签+谱面跳转、字幕双层描边与应援色、卡面倒影背景、点卡面换卡+应援、`/server/` 屏蔽
+
+### 19. 一句里「主句 / 括号副歌」分开上色（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | `renderSegment()` 里按**本分段自己的演唱者**生成渐变（`segSingers`），挂到该段每个 `.ktv-seg` 上（`is-lg` + 内联 `--lg`）；取消 `renderOverlay` 里的整行级渐变（原来 `lineSingers(line)` 把整句所有演唱者并集 → 整行一个合唱色带） |
+| `assets/css/ktv.css` | 渐变选择器 `.ktv__row.is-linegrad .ktv__text--fill .ktv-rb/rt` → `.ktv__row .ktv__text--fill .ktv-seg.is-lg .ktv-rb/rt`；`v=45` → `v=46` |
+| `ktv.html` | `ktv.js?v=44` → `v=45`，`ktv.css?v=45` → `v=46` |
+
+**问题**：《モア！ジャンプ！モア！》这类歌一行里常有两段——
+`気づいたら動き出したストーリー`（遥一个人唱）+ `（いちにーさんはい！）`（全员喊）。
+原逻辑把整行所有演唱者取并集做成一个 5 色竖向渐变，整句看起来就是「全员合唱」。
+
+**现在**：主句 = 遥的 `#99CCFF` 单色，括号部分 = 全员 5 色竖向渐变，两段各自独立。
+单段多人同句（真正的同时合唱）行为不变。
+
+- 数据本身没问题（`segments[].performerIds` 一直是分开的），纯粹是渲染层把整行并了
+
+### 20. 卡面高亮跟随「当前正在唱的那一段」（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | 抽出 `applyActiveCasters(pids)`（点亮卡面 + 舞台氛围光，带 `castKey` 去重）；新增 `lineHasMixedSegments()` / `segmentPidsAt(line, p)`；`setCurrent` 只点亮**第一段**的演唱者；`updateKaraokeSweep` 里按扫色进度 `p` 所在的分段切换卡面；`v=45` → `v=46` |
+
+**问题**：《モア！ジャンプ！モア！》这种「主句 1 人 + 括号副歌全员」的行，字幕已经按段分色了，
+但卡面仍是整行并集 → 5 张卡整句都亮着，等于还是「合唱」。
+
+**现在**：主句阶段只亮主唱那张卡（其余灰度），扫色推进到括号部分才整排亮起。
+
+- 单段多人同句（真·同时合唱）行为不变，仍是一起亮
+- 每帧只在「分段变了」时更新一次（`castKey` 比较），不产生 DOM 抖动
+
+### 21. 未唱卡面：黑白照 → 暗色「关灯」（2026-12-04）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/css/ktv.css` | `.ktv-cast__item > img` 未唱 `grayscale(1) brightness(.74)` → **`brightness(.4) saturate(.85) contrast(.96)`**（保留色彩、整体压暗）；悬停 `grayscale(.85) brightness(.86)` → `brightness(.62) saturate(.96) contrast(1)`；演唱中 `grayscale(0) brightness(1.02) saturate(1.05)` → `brightness(1.02) saturate(1.05)`；新增深色主题覆盖 `brightness(.55) saturate(.9) contrast(.98)`；`v=46` → `v=47` |
+
+- 反馈：未唱角色用黑白照观感差；改成"关灯站位"——颜色还在，只是暗下去，亮的演唱者一眼跳出来
+- 深色主题单独提亮一档（0.55），否则整排会糊成黑块
+
+### 22. 双行字幕不留白 + 切歌不再闪上一首（2026-12-05）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | `groupAt()`：取消「预读行只在下一句 2.5s 内出现」和「下一句文字相同就不预读」两条限制，**始终显示下一句**；间奏/前奏里也不再留空行；`v=46` → `v=47` |
+| `ktv.html` | 静态头部由 `shake it!` 的内容改成占位（`载入中…`、空 badges / sub、曲绘 `display:none` 等 JS 填），避免切歌时先闪一下上一首（默认 550）的信息 |
+
+**问题 1**：KTV 是一句接一句，但原来下一句要等到开场前 2.5s 才出现，空档期另一行是空的。
+**问题 2**：`ktv.html` 的静态 HTML 里写死了 `shake it!`（默认曲目 550）的标题/徽章/曲绘，
+切歌时浏览器先渲染静态内容，JS 拉到索引后才替换 → 有一瞬间看到 shake it!。
+
+- 时间轴数据完全没动，只改渲染层的"显示哪一句"
+- 切歌导航本身没问题（实测 99 → 100 直接跳转，无中间页）
+
+### 23. KTV 卡面池扩充：每个角色的全部四星卡（2026-12-08）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv-cards.json` | 306 张 → **889 张**（26 角色；其中四星 764 张），16.9 KB → 47.6 KB |
+| `docs/ktv-kit/scripts/fetch_4star_cards.py` | 新增：拉 `sekai-master-db-diff/cards.json`，筛 `rarity_4`，HEAD 校验 `member_cutout/<asset>/normal.png`，与现有池合并去重 |
+
+- 四星总量 771 张 / 26 角色，池内已收 **764 张**（98.6%）
+- 差的 7 张在 CDN 上 `member_cutout` 仍是 404（新卡尚未上架 cutout）：`res001_no054`、`res008_no057`、`res010_no055`、`res013_no057`、`res017_no056`、`res021_no054`、`res025_no058`
+- 原有的生日卡 / 三星卡保留（池子是「四星全收 + 原有其它」），卡片是随机换的，四星占比更高
+- 卡面仍是外链 `assets-esa.unipjsk.com`，不占包体；`ktv.js` 的 `getJSON` 用 `cache: "no-cache"`，JSON 更新后刷新即生效
+
+### 24. 曲库更新到 741 首 / 区分「纯音乐」与「待补歌词」（2026-12-11）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv-index.json` | master 7.1.0.103 → **7.2.0.11** 重建：738 → **741 首**，新增 769《PERFECT GREEN。》、837《ミューテーション》、841《ダンサーインザバニー》 |
+| `docs/ktv-kit/scripts/rebuild_index.py` | 无歌词文件时区分：`instrumental` → `noLyrics`（纯音乐）；有唱但歌词未上架 → **`pendingLyrics`** |
+| `assets/js/ktv-list.js` | 卡片对 `pendingLyrics` 显示「待补歌词」徽章 + 「歌词待补」，不可点进 KTV；`v=2` → `v=3` |
+| `assets/js/ktv.js` | 上一首/下一首/快速换歌列表过滤掉 `pendingLyrics`；`v=47` → `v=48` |
+| `assets/data/ktv-cards.json` | 补跑四星脚本：889 → **892 张**（+3 张新四星） |
+| `changelog.html` | 新增 **v2.1 / 2026-12-11** 条目；v2.0 降为普通条目 |
+
+**新歌现状**：三首都是真·有唱曲（769/841 有 sekei 版、837 只有 VS 版），但 jp-master 歌词索引、sekai-lyrics 的 game.lrc、exmeaning 里 837/841 都还没有数据（769 只有分词没有时间轴），所以先标「待补歌词」。
+等上游出词后：
+`build_all.py --ids 769,837,841` → `retime_from_lrc.py --ids ...` → `rebuild_index.py`
+
+**踩坑**：`build_all.py --ids <新歌>` 在歌词不存在时会把索引整体写成 0 首（它是"重建索引"语义），所以别在有内容时随便跑它；重建索引用 `rebuild_index.py`。
+
+### 24b. 修复「所有卡片都点不进去」（2026-12-11）
+
+**事故**：第 24 节那次重建索引时，`build_all.py --ids` 先把 `ktv-index.json` 写成了 0 首（索引被清空），
+紧接着再跑 `rebuild_index.py` 时「从旧索引继承 `lines / introSkip / bpm`」这一步拿到的是空索引 →
+741 首的 `lines` 全变成 0 → 前端 `playable = lines > 0` 判定全部失败 → 每张卡都渲染成 `<div>`，点不动。
+
+**修复**
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv-index.json` | 从 `C:\huahua-backup-20261211\ktv-index.json` 回填 `lines / introSkip / bpm`，并对有歌词文件但缺字段的曲子直接从歌词 JSON 里数句数、算前奏跳过 → 724/741 首恢复（17 首 = 14 纯音乐 + 3 待补歌词） |
+| `docs/ktv-kit/scripts/rebuild_index.py` | 加兜底：旧索引没有对应字段时，从 `assets/data/ktv/<id>.json` 直接数 `lines` 并算 `introSkip`，避免再被"空旧索引"带崩 |
+
+验证：741 张卡 → **724 张可点**（`<a href="ktv.html?id=...">`）、17 张不可点（徽章「纯音乐」/「待补歌词」）；
+点第一张 → `ktv.html?id=1`，20 行歌词正常；`introSkip` 恢复（shake it! 7.01s 起播）。
+
+### 25. 默认排序改「按编号倒序」+ 复查新歌歌词（2026-12-12）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv-list.js` | 排序默认分支 `a.id - b.id` → **`b.id - a.id`**（新曲在前）；`v=3` → `v=4` |
+| `songs.html` | 排序下拉文案「按编号（默认）」→「按编号（新 → 旧）」 |
+
+**新歌歌词复查**（master 仍是 7.2.0.11）：
+
+| 数据源 | 769 PERFECT GREEN。 | 837 ミューテーション | 841 ダンサーインザバニー |
+|---|---|---|---|
+| jp-master 歌词（726 首） | ❌ | ❌ | ❌ |
+| sekai-lyrics `game.lrc` | ❌ | ❌ | ❌ |
+| exmeaning（moesekai） | ✅ 16 行分词 + 演唱者，**但无时间轴** | ❌ | ❌ |
+
+- 三首暂时都进不了 KTV；769 只差时间轴，等上游补 `game.lrc` / jp-master 歌词即可构建
+
+## 还没做的
+
+- ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）
+- 全站顶栏导航尚未添加 KTV 入口（目前从 `songs.html` 可进 `ktv-list.html`，如需全站 11 页统一加导航待确认）。

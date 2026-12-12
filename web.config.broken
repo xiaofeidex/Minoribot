@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <system.webServer>
+        <security>
+            <requestFiltering>
+                <fileExtensions>
+                    <add fileExtension=".zip" allowed="false" />
+                    <add fileExtension=".md" allowed="false" />
+                </fileExtensions>
+            </requestFiltering>
+        </security>
+    </system.webServer>
+</configuration>
+<action type="Rewrite" url="http://127.0.0.1:8081/api/{R:1}" />

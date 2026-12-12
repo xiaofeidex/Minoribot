@@ -1,0 +1,17 @@
+{
+  "astrbot_base": "http://127.0.0.1:6185",
+  "api_key": "在这里填 abk_ 开头的 API Key",
+
+  "listen_host": "127.0.0.1",
+  "listen_port": 8080,
+
+  "allowed_origins": [],
+
+  "rate_limit": {
+    "window_seconds": 300,
+    "max_requests": 20
+  },
+
+  "max_message_chars": 500,
+  "timeout": 90
+}

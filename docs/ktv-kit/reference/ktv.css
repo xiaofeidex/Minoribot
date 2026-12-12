@@ -1,0 +1,396 @@
+/* ============================================================
+   KTV 歌词页 · 单曲试做版
+   只作用于 .page-ktv，不影响其它页面
+   ============================================================ */
+
+.page-ktv .ktv {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* ---------- 头部 ---------- */
+.ktv__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--surface-2), var(--surface) 60%);
+}
+
+.ktv__jacket {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  box-shadow: var(--shadow-xs);
+  flex: none;
+}
+
+.ktv__meta { flex: 1; min-width: 0; }
+.ktv__meta h2 {
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  margin: 0 0 .25rem;
+  letter-spacing: -0.01em;
+}
+.ktv__meta p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+/* ---------- 舞台 ---------- */
+.ktv__stage {
+  position: relative;
+  padding: 1.1rem 1.1rem 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(244, 120, 95, .10), transparent 62%),
+    radial-gradient(100% 80% at 12% 100%, rgba(140, 200, 238, .16), transparent 60%),
+    var(--surface-3);
+}
+
+.ktv__cast {
+  display: flex;
+  gap: .4rem;
+  height: 280px;
+}
+
+.ktv-cast__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface-2);
+  cursor: pointer;
+  border-radius: var(--radius);
+  overflow: hidden;
+  filter: grayscale(1) brightness(1.03);
+  opacity: .42;
+  transition: flex-grow .55s cubic-bezier(.33, 1, .68, 1),
+    opacity .35s ease, filter .35s ease;
+}
+
+.ktv-cast__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
+  pointer-events: none;
+}
+
+.ktv-cast__item.is-singing {
+  flex-grow: 2.1;
+  filter: none;
+  opacity: 1;
+}
+
+/* 正在唱的那块描一圈角色色（::after 才能盖在图片上面） */
+.ktv-cast__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow .35s ease;
+  pointer-events: none;
+}
+.ktv-cast__item.is-singing::after {
+  box-shadow: inset 0 0 0 3px var(--c), 0 10px 26px -14px var(--c);
+}
+
+.ktv-cast__name {
+  position: absolute;
+  left: 50%;
+  bottom: .55rem;
+  transform: translateX(-50%);
+  padding: .18rem .6rem;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(44, 39, 67, .55);
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+  transition: background .28s ease;
+}
+.ktv-cast__item.is-singing .ktv-cast__name {
+  background: var(--c, var(--coral));
+  color: #3d3143;
+}
+
+/* 当前行覆盖层：上面一行灰色预读，下面一行彩色当前句 */
+.ktv__overlay {
+  position: relative;
+  margin: .2rem -1.1rem 0;
+  padding: 1rem 1.4rem 1.3rem;
+  min-height: 178px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: .3rem;
+  background: linear-gradient(to top, rgba(255, 255, 255, .92), rgba(255, 255, 255, 0) 90%);
+}
+[data-theme="dark"] .ktv__overlay {
+  background: linear-gradient(to top, rgba(30, 26, 57, .95), rgba(30, 26, 57, 0) 90%);
+}
+
+/* 两行交替：上一行贴左、下一行贴右，当前句在奇数/偶数行之间来回跳 */
+.ktv__row {
+  margin: 0;
+  min-height: 3.15rem;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-jp, var(--font-sans));
+  letter-spacing: .01em;
+  transition: font-size .2s ease, opacity .2s ease;
+}
+.ktv__row--top { justify-content: flex-start; padding-right: 12%; }
+.ktv__row--bottom { justify-content: flex-end; padding-left: 12%; }
+.ktv__text { display: block; max-width: 100%; }
+.ktv__row--top .ktv__text { text-align: left; }
+.ktv__row--bottom .ktv__text { text-align: right; }
+
+/* 当前句 */
+.ktv__row.is-current {
+  font-size: clamp(1.35rem, 3vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+}
+[data-theme="dark"] .ktv__row.is-current { text-shadow: none; }
+
+/* 预读的下一句 */
+.ktv__row.is-next {
+  font-size: clamp(.92rem, 1.5vw, 1.1rem);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--muted);
+  opacity: .9;
+}
+[data-theme="dark"] .ktv__row.is-next { color: var(--ink-2); }
+
+/* 没歌词时的 ♪ */
+.ktv__overlay.is-idle::after {
+  content: "♪";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.6rem;
+  color: var(--muted);
+  opacity: .35;
+}
+
+/* ---------- 控制条 ---------- */
+.ktv__controls {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  flex-wrap: wrap;
+  padding: .85rem 1.4rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.ktv__play {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .55rem 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--coral), var(--rose));
+  box-shadow: 0 6px 16px -8px var(--coral);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .2s ease;
+}
+.ktv__play:hover { transform: translateY(-1px); }
+.ktv__play:active { transform: translateY(0); }
+.ktv__play .icon { width: 18px; height: 18px; }
+
+.ktv__bar {
+  position: relative;
+  flex: 1;
+  min-width: 140px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  cursor: pointer;
+}
+.ktv__fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--coral-soft), var(--coral));
+}
+.ktv__time {
+  font-size: .82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ktv__toggles {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  font-size: .84rem;
+  color: var(--ink-2);
+}
+.ktv__toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  cursor: pointer;
+  user-select: none;
+}
+.ktv__toggles input { accent-color: var(--coral); }
+
+/* ---------- 歌词表 ---------- */
+.ktv__lyrics {
+  list-style: none;
+  margin: 0;
+  padding: .6rem .5rem 1.2rem;
+  max-height: 420px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  background: var(--surface);
+}
+
+.ktv-line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .65rem;
+  align-items: start;
+  padding: .55rem 1rem;
+  border-radius: var(--radius-sm);
+  transition: background .25s ease, opacity .25s ease;
+  opacity: .48;
+}
+
+/* 每行前面的角色小头像（多人时叠放） */
+.ktv-line__avatars {
+  display: flex;
+  min-width: 30px;
+  padding-top: .32rem;
+}
+.ktv-line__avatars img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  flex: none;
+}
+.ktv-line__avatars img + img { margin-left: -15px; }
+.ktv-line__body { min-width: 0; }
+.ktv-line.is-current {
+  opacity: 1;
+  background: var(--surface-2);
+}
+.ktv-line__jp {
+  margin: 0;
+  font-family: var(--font-jp, var(--font-sans));
+  font-size: 1.02rem;
+  line-height: 2.1;
+  color: var(--ink);
+  font-weight: 600;
+}
+.ktv-line__tr,
+.ktv-line__rm {
+  margin: .1rem 0 0;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ktv-line__rm { font-style: italic; }
+
+.ktv__lyrics.no-trans .ktv-line__tr,
+.ktv__lyrics.no-romaji .ktv-line__rm,
+.ktv__lyrics.no-ruby rt { display: none; }
+
+/* 分词着色（正文用压暗后的 --ct，卡面标签用原色 --c） */
+.ktv-seg { transition: color .25s ease; }
+.ktv-line.is-current .ktv-seg[data-c] { color: var(--ct, var(--c)); }
+.ktv-line.is-current .ktv-seg[data-c] + .ktv-seg[data-c] { margin-left: .1rem; }
+
+/* 舞台上的当前行：始终按角色上色（浅一点，靠字号撑可读性） */
+/* 字幕配色 */
+.ktv__row .ktv-seg[data-c] { color: var(--co, var(--c)); }
+
+/* 多人同句：整句文字自上而下按演唱者的应援色渐变
+   （2 人 = 上橙下蓝；3 人 = 上中下三等分） */
+.ktv__row.is-linegrad .ktv__text {
+  background-image: var(--lg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+.ktv__row.is-linegrad .ktv__text * {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: none;
+}
+.ktv__row.is-linegrad .ktv__text rt {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.ktv__row .ktv-seg + .ktv-seg { margin-left: .08em; }
+/* 单字分色时字与字之间不要加空隙 */
+.ktv__row .ktv-char + .ktv-char,
+.ktv-line.is-current .ktv-char + .ktv-char { margin-left: 0; }
+
+.ktv__cast:empty::after {
+  content: "这位角色暂无卡面素材";
+  align-self: center;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.ktv__note {
+  margin: 0;
+  padding: .9rem 1.4rem 1.2rem;
+  font-size: .78rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.ktv__note a { color: var(--sky-deep); }
+
+.ktv__empty {
+  padding: 3rem 1.4rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .ktv__cast { gap: .22rem; height: 168px; }
+  .ktv-cast__item.is-singing { flex-grow: 2.2; }
+  .ktv-cast__name { font-size: .66rem; padding: .1rem .4rem; bottom: .3rem; }
+  .ktv__controls { gap: .6rem; }
+  .ktv__toggles { width: 100%; }
+  .ktv__lyrics { max-height: 340px; }
+  .ktv__head { padding: .9rem 1rem; flex-wrap: wrap; }
+  .ktv__jacket { width: 56px; height: 56px; }
+  .ktv__head .btn { display: none; }
+  .ktv__meta p { font-size: .8rem; }
+  .ktv__line { font-size: 1.08rem; }
+  .ktv__overlay { min-height: 138px; padding: .8rem 1rem 1rem; gap: .25rem; }
+  .ktv__line--next { font-size: .88rem; padding-left: 6%; padding-right: 0; }
+  .ktv__line { padding-right: 6%; font-size: 1.15rem; }
+  .ktv-line { gap: .5rem; padding: .5rem .7rem; }
+  .ktv-line__avatars img { width: 26px; height: 26px; }
+  .ktv-line__avatars img + img { margin-left: -13px; }
+  .ktv-line__avatars { padding-top: .3rem; }
+}

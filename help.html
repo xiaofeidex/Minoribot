@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用帮助 · 花花Bot</title>
+<meta name="description" content="花花Bot 使用帮助：HrukiBot、SakuraBot、AstrBot 三端指令速查、抓包与 Suite 上传说明、常见问题解答。">
+<meta name="theme-color" content="#fdf8f4">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/main.css?v=mweu9ad7">
+<meta property="og:type" content="website">
+<meta property="og:title" content="使用帮助 · 花花Bot">
+<meta property="og:description" content="花花Bot 使用帮助：HrukiBot、SakuraBot、AstrBot 三端指令速查、抓包与 Suite 上传说明、常见问题解答。">
+<meta property="og:image" content="assets/img/cover-clover.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.remove("no-js");try{var t=localStorage.getItem("hh-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
+</head>
+<body class="page-help">
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><symbol id="i-clover" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="7.4" r="3.7"/><circle cx="16.6" cy="12" r="3.7"/><circle cx="12" cy="16.6" r="3.7"/><circle cx="7.4" cy="12" r="3.7"/></g></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="3"/><path d="M8 8v8M12 6.5v11M16 9v6"/></symbol><symbol id="i-cards" viewBox="0 0 24 24"><rect x="8.6" y="3.4" width="12" height="15.4" rx="2.6"/><path d="M5.6 7.6A2.6 2.6 0 0 0 4 9.9v8.6a2.6 2.6 0 0 0 2.6 2.6h8.2"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9.2 17.4V6.8l9.4-1.9v10.3"/><circle cx="6.7" cy="17.6" r="2.5"/><circle cx="16.1" cy="15.2" r="2.5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.4" rx="3"/><path d="M3.5 9.7h17M8 3.2v3.4M16 3.2v3.4"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5.2a4 4 0 0 1-8 0V4Z"/><path d="M8 5.4H5.6a2.4 2.4 0 0 0 0 4.8H6M16 5.4h2.4a2.4 2.4 0 0 1 0 4.8H18"/><path d="M12 13.4V17M8.6 20.2h6.8"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="4.2" y="3.4" width="15.6" height="17.2" rx="3"/><path d="M8 8.2h8"/><g fill="currentColor" stroke="none"><circle cx="8.4" cy="12.4" r="1.05"/><circle cx="12" cy="12.4" r="1.05"/><circle cx="15.6" cy="12.4" r="1.05"/><circle cx="8.4" cy="16.3" r="1.05"/><circle cx="12" cy="16.3" r="1.05"/><circle cx="15.6" cy="16.3" r="1.05"/></g></symbol><symbol id="i-growth" viewBox="0 0 24 24"><path d="M4 19.5v-3.2M8.7 19.5v-6.8M13.3 19.5v-4.6M18 19.5V6.4"/><path d="M15.6 4.2h4.6v4.6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7.2" height="7.2" rx="2.2"/><rect x="13.2" y="3.6" width="7.2" height="7.2" rx="2.2"/><rect x="3.6" y="13.2" width="7.2" height="7.2" rx="2.2"/><rect x="13.2" y="13.2" width="7.2" height="7.2" rx="2.2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 12.2c0 4-3.8 7.2-8.5 7.2-1 0-2-.1-2.9-.4L4 20.5l1.4-3.7a6.9 6.9 0 0 1-1.9-4.6C3.5 8.2 7.3 5 12 5s8.5 3.2 8.5 7.2Z"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.2 13.6 9 19.4 10.6 13.6 12.2 12 18 10.4 12.2 4.6 10.6 10.4 9Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4.2 4.2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.35 4.35l1.55 1.55M18.1 18.1l1.55 1.55M2.6 12h2.2M19.2 12h2.2M4.35 19.65 5.9 18.1M18.1 5.9l1.55-1.55"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8.6 5.4 18.8 12 8.6 18.6Z" fill="currentColor" stroke="none" stroke-linejoin="round"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="8" y="5.6" width="3" height="12.8" rx="1.4"/><rect x="13" y="5.6" width="3" height="12.8" rx="1.4"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="11" height="11" rx="2.6"/><path d="M15.4 5.4A2.6 2.6 0 0 0 12.8 2.8H6A2.6 2.6 0 0 0 3.4 5.4v6.8"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14M13 6.5 18.5 12 13 17.5"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10"/><path d="M19 5 11.5 12.5"/><path d="M18.5 14v5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19V9.5A2.5 2.5 0 0 1 6.5 7H11"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.3 10.9 15 16 9.4"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.6 3.4 19.4h17.2L12 4.6Z"/><path d="M12 10v4.2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.4A2.4 2.4 0 0 1 6.4 3H19v14.4H6.4A2.4 2.4 0 0 0 4 19.8V5.4Z"/><path d="M4 19.8a2.4 2.4 0 0 1 2.4-2.4H19"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2S4.6 15.8 4.6 10.9A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.4 2.9c0 4.9-7.4 9.3-7.4 9.3Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.5 5 5.5.8-4 3.9.95 5.5L12 16.2l-4.95 2.6.95-5.5-4-3.9 5.5-.8Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.2 20.4 8 12 12.8 3.6 8Z"/><path d="M3.6 12 12 16.8 20.4 12"/><path d="M3.6 16 12 20.8 20.4 16"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="5" y="5.5" width="2.6" height="13" rx="1.3"/><path d="M19 6.4 8.6 12 19 17.6Z" stroke-linejoin="round"/></g></symbol><symbol id="i-next" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="16.4" y="5.5" width="2.6" height="13" rx="1.3"/><path d="M5 6.4 15.4 12 5 17.6Z" stroke-linejoin="round"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4.5 12 20 4.5 15.5 20l-4-6.5-7-1.5Z"/><path d="M11.5 13.5 20 4.5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.6h6V7M6.5 7l.9 12.1a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9L17.5 7"/><path d="M10.5 11v5.5M13.5 11v5.5"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.1" fill="currentColor" stroke="none"/></symbol><symbol id="i-qq" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.2h.01M15.6 10.2h.01"/><path d="M9 14.8c1.8 1.4 4.2 1.4 6 0"/></symbol></defs></svg>
+<div class="bg-decor" aria-hidden="true">
+  <span class="bg-decor__blob bg-decor__blob--1"></span>
+  <span class="bg-decor__blob bg-decor__blob--2"></span>
+  <span class="bg-decor__blob bg-decor__blob--3"></span>
+</div>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="花花Bot 首页">
+      <span class="brand__mark"><img src="assets/img/minori-avatar.png" alt="" width="469" height="429" decoding="async"></span>
+      <span class="brand__text"><b>花花Bot</b><span>Hanasato Minori</span></span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="help.html" aria-current="page">使用帮助</a>
+      <a href="display.html">效果展示</a>
+      <a href="songs.html">歌曲一览</a>
+      <a href="games.html">摸摸豪斯</a>
+      <a href="changelog.html">更新日志</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-pressed="false" aria-label="切换到深色主题">
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+      </button>
+      <a class="btn btn--primary btn--sm" href="help.html">开始使用<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="打开导航菜单"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="page-hero">
+  <div class="container">
+   <div class="page-hero__inner">
+    <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg><span>使用帮助</span></nav>
+    <h1>使用帮助</h1>
+    <p>花花Bot 里有三位成员：负责查询的 HrukiBot、SakuraBot，和负责聊天的 AstrBot。先花 30 秒看看它们的分工，遇到具体问题再往下翻。</p>
+    <div class="page-hero__badges">
+      <span class="meta-chip" style="--dot:#4d94c9"><i></i>指令需带 /</span>
+      <span class="meta-chip" style="--dot:#e8739a"><i></i>指令不带 /</span>
+      <span class="meta-chip" style="--dot:#f4785f"><i></i>AI 人格聊天</span>
+    </div>
+   </div>
+  </div>
+</section>
+
+<div class="container docs">
+  <aside class="docs__sidebar" aria-label="目录">
+    <div class="side-group">
+      <h2>入门</h2>
+      <div class="side-links">
+        <a href="#start">开始之前</a>
+        <a href="#capture">抓包与 Suite</a>
+      </div>
+    </div>
+    <div class="side-group">
+      <h2>三端指令</h2>
+      <div class="side-links">
+        <a href="#haruki">HrukiBot</a>
+        <a href="#sakura">SakuraBot</a>
+        <a href="#astr">AstrBot</a>
+      </div>
+    </div>
+    <div class="side-group">
+      <h2>其它</h2>
+      <div class="side-links">
+        <a href="#faq">常见问题</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="docs__body">
+    <div class="search-box">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <input id="cmdSearch" type="search" placeholder="搜索指令，例如 组卡、B30、Wordle" autocomplete="off" aria-label="搜索指令">
+      <span id="searchCount" hidden></span>
+      <kbd>/</kbd>
+    </div>
+    <p class="search-empty" id="searchEmpty">没有找到匹配的指令，换个更短的关键词试试。</p>
+
+    <section id="start">
+      <h2><span class="h2-icon" style="--tint:#4fb884"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>开始之前</h2>
+      <p>三个 Bot 分工不同，指令习惯也不一样。先认出它们，后面的事就简单了。</p>
+
+      <div class="bot-switch">
+        <a class="switch-card" href="#haruki" style="--tint:#4d94c9">
+          <span class="switch-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+          <span><b>HrukiBot</b><span>查询 · 需带 /</span></span>
+        </a>
+        <a class="switch-card" href="#sakura" style="--tint:#e8739a">
+          <span class="switch-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-music"></use></svg></span>
+          <span><b>SakuraBot</b><span>查询 · 不带 /</span></span>
+        </a>
+        <a class="switch-card" href="#astr" style="--tint:#f4785f">
+          <span class="switch-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>
+          <span><b>AstrBot</b><span>AI 人格聊天</span></span>
+        </a>
+      </div>
+
+      <div class="callout callout--warn">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div><b>最容易踩的坑：</b>HrukiBot 的指令必须带「/」，SakuraBot 不需要。发出指令没反应时，先检查这一点。</div>
+      </div>
+    </section>
+
+    <section id="haruki">
+      <h2><span class="h2-icon" style="--tint:#4d94c9"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>HrukiBot</h2>
+      <p>《世界计划》相关信息的查询主力，包含个人资料与账号、谱面预览、卡牌查询、音乐与乐曲、活动查询、榜线与 SK、活动组卡、养成查询、MySekai 查询等功能。所有指令都需要带「/」，没有「/」的指令不会被响应。</p>
+
+      <h3>通用规则</h3>
+      <ul class="bullets">
+        <li>指令都以 <code>/</code> 开头，例如 <code>/绑定</code>。</li>
+        <li>指令后加 <code>-help</code> 或 <code>-h</code> 可以查看这条指令的帮助，例如 <code>/组卡 -help</code>。</li>
+        <li>账号相关指令可以写 <code>u1</code>、<code>u2</code> 选择自己的第几个绑定账号；部分指令可以 @群友 查询对方。</li>
+        <li>出图指令可以加 <code>--force</code> 强制刷新缓存，例如 <code>/个人信息 --force</code>。</li>
+        <li>区服代码 <code>jp</code> <code>cn</code> <code>tw</code> <code>kr</code> <code>en</code> 加在指令前面，例如 <code>/cn个人信息</code>。</li>
+      </ul>
+
+      <div class="callout">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div>MySekai 查询暂不支持国服；部分功能需要先抓包上传 Suite，没上传时 Bot 会给出提示。</div>
+      </div>
+
+      <h3>示例指令</h3>
+      <p>下面几条覆盖了最常用的用法，点击指令可以直接复制。</p>
+      <div class="cmd-stack" data-search-group>
+        <div class="cmd-row" data-keywords="绑定 账号 bind account">
+          <button class="cmd" type="button" data-copy="/绑定">/绑定<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">绑定自己的游戏账号，账号相关查询都建立在绑定之上。</p>
+        </div>
+        <div class="cmd-row" data-keywords="个人信息 资料 account profile force">
+          <button class="cmd" type="button" data-copy="/个人信息">/个人信息<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">查询绑定账号的信息；在结尾加 <code>--force</code> 可以跳过缓存重新出图。</p>
+        </div>
+        <div class="cmd-row" data-keywords="查曲 歌曲 音乐 music song help">
+          <button class="cmd" type="button" data-copy="/查曲 -help">/查曲 -help<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">不记得某个指令怎么用？在指令后面加 <code>-help</code> 就能看到说明。</p>
+        </div>
+        <div class="cmd-row" data-keywords="组卡 计算 活动 recommend team">
+          <button class="cmd" type="button" data-copy="/组卡 -h">/组卡 -h<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">活动组卡指令的帮助简写，<code>-h</code> 与 <code>-help</code> 等价。</p>
+        </div>
+        <div class="cmd-row" data-keywords="区服 国服 日服 cn jp 切换 server">
+          <button class="cmd" type="button" data-copy="/cn个人信息">/cn个人信息<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">在指令前加区服代码，就能临时查询指定区服的账号。</p>
+        </div>
+        <div class="cmd-row" data-keywords="榜线 sk 预测线 排名 rank line">
+          <button class="cmd" type="button" data-copy="/sk">/sk<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">查询榜线与 SK，默认使用你绑定的区服。</p>
+        </div>
+      </div>
+
+      <h3>完整文档</h3>
+      <p>这里只列出最常用的部分，完整的指令表、抓包教程与图文说明请前往 HrukiBot 官方帮助文档。</p>
+      <a class="btn btn--ghost btn--sm" href="https://neo.haruki.seiunx.com/bot-help/" target="_blank" rel="noopener">HrukiBot 官方帮助文档<svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+    </section>
+
+    <section id="sakura">
+      <h2><span class="h2-icon" style="--tint:#e8739a"><svg class="icon" aria-hidden="true"><use href="#i-music"></use></svg></span>SakuraBot</h2>
+      <p>另一款《世界计划》相关信息查询 Bot。与 HrukiBot 最大的区别是：它的指令<b>不需要</b>带「/」，直接发送指令名即可。</p>
+
+      <h3>常用指令</h3>
+      <div class="cmd-stack" data-search-group>
+        <div class="cmd-row" data-keywords="cnpjskb30 b30 查分 玩家 players">
+          <button class="cmd" type="button" data-copy="cnpjskb30">cnpjskb30<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">查询 B30 成绩，需要先完成抓包。</p>
+        </div>
+      </div>
+
+      <div class="callout callout--warn">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div><b>注意：</b>cnpjskb30 需要完成抓包后才能使用；其它指令与详细用法请以 SakuraBot 官方文档为准。</div>
+      </div>
+
+      <a class="btn btn--ghost btn--sm" href="https://sakura-bot.cn/#/rhythm-games/project-sekai" target="_blank" rel="noopener">SakuraBot 指令文档<svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+    </section>
+
+    <section id="astr">
+      <h2><span class="h2-icon" style="--tint:#f4785f"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>AstrBot</h2>
+      <p>一个跨平台 AI 助手，能实现自动化任务与智能协作，也支持灵活的 Agent 编排。花花Bot 里的 AstrBot 已经接入了《世界计划》角色<b>花里实乃里</b>的人格。</p>
+
+      <h3>人格聊天</h3>
+      <p>发送 <code>/花花</code> 就能触发实乃里的人格，之后可以像平时聊天一样继续对话。</p>
+
+      <h3>常用指令</h3>
+      <div class="cmd-stack" data-search-group>
+        <div class="cmd-row" data-keywords="花花 聊天 人格 chat ai minori 实乃里">
+          <button class="cmd" type="button" data-copy="/花花">/花花<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">与花里实乃里聊天，触发角色人格。</p>
+        </div>
+        <div class="cmd-row" data-keywords="今日小猪 pig 每日">
+          <button class="cmd" type="button" data-copy="/今日小猪">/今日小猪<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">每日小彩蛋，看看今天的「小猪」是什么样。</p>
+        </div>
+        <div class="cmd-row" data-keywords="今日运势 运势 fortune luck">
+          <button class="cmd" type="button" data-copy="/今日运势">/今日运势<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">看看今天的运势如何。</p>
+        </div>
+        <div class="cmd-row" data-keywords="赞我 夸夸 praise">
+          <button class="cmd" type="button" data-copy="/赞我">/赞我<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">让 Bot 夸夸你，适合心情低落的时候。</p>
+        </div>
+        <div class="cmd-row" data-keywords="wordle 猜歌 网格 游戏 game">
+          <button class="cmd" type="button" data-copy="/Wordle">/Wordle<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">世界计划网格猜歌游戏。</p>
+        </div>
+        <div class="cmd-row" data-keywords="mys 米哈游 签到 mihoyo hoyolab">
+          <button class="cmd" type="button" data-copy="/mys帮助">/mys帮助<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">米哈游相关签到帮助。</p>
+        </div>
+        <div class="cmd-row" data-keywords="早安 晚安 作息 睡觉 起床 sleep">
+          <button class="cmd" type="button" data-copy="早安">早安 / 晚安<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">发送「早安」或「晚安」，Bot 会帮你记录作息。</p>
+        </div>
+        <div class="cmd-row" data-keywords="三角洲 行动 delta">
+          <button class="cmd" type="button" data-copy="/三角洲帮助">/三角洲帮助<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">《三角洲行动》相关的游戏指令说明。</p>
+        </div>
+        <div class="cmd-row" data-keywords="什么鸟 鸟类 识图 bird">
+          <button class="cmd" type="button" data-copy="/什么鸟">/什么鸟<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          <p class="cmd-desc">发一张图片，查查它是什么鸟。</p>
+        </div>
+      </div>
+
+      <div class="callout callout--tips">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        <div>以上为使用说明中列出的常用指令，实际回复以群内 Bot 为准。</div>
+      </div>
+    </section>
+
+    <section id="capture">
+      <h2><span class="h2-icon" style="--tint:#8cc8ee"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>抓包与 Suite</h2>
+      <p>HrukiBot 的部分功能依赖抓包数据（Suite）。没有上传过的时候，Bot 会提示需要抓包，此时按下面的流程操作即可。</p>
+      <ol class="bullets">
+        <li>打开 Haruki 工具箱，进入与功能对应的上传页面。</li>
+        <li>按照页面上的教程完成抓包：Android 推荐 HarukiProxy V3（光速虚拟机 / 免 Root 两种方式都行），iOS / iPadOS 推荐用代理工具的 MitM 模块。</li>
+        <li>把抓到的 Suite 数据上传，等待页面提示成功。</li>
+        <li>回到群里重新发送刚才的指令。</li>
+      </ol>
+
+      <div class="callout callout--tips">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div>第一次弄不明白很正常，群文件里有更详细的文档，也可以直接在群里问一句，大家都很乐意帮忙。</div>
+      </div>
+
+      <p style="display:flex;gap:.6rem;flex-wrap:wrap;margin:1.1rem 0 0">
+        <a class="btn btn--ghost btn--sm" href="https://neo.haruki.seiunx.com/haruki-proxy/android.html" target="_blank" rel="noopener">Android 抓包教程（HarukiProxy V3）<svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+        <a class="btn btn--ghost btn--sm" href="https://neo.haruki.seiunx.com/haruki-proxy/" target="_blank" rel="noopener">全部抓包方式<svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+        <a class="btn btn--ghost btn--sm" href="https://haruki.seiunx.com" target="_blank" rel="noopener">前往 Haruki 工具箱<svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+      </p>
+    </section>
+
+    <section id="faq">
+      <h2><span class="h2-icon" style="--tint:#f2c463"><svg class="icon" aria-hidden="true"><use href="#i-qq"></use></svg></span>常见问题</h2>
+      <div class="faq-list">
+        <details class="faq">
+          <summary>发了指令完全没有反应？</summary>
+          <div class="faq__body">先检查前缀：HrukiBot 的指令必须带 <code>/</code>，SakuraBot 的指令不能带。其次确认是在群里发送、Bot 在线，以及指令名没有打错。</div>
+        </details>
+        <details class="faq">
+          <summary>为什么提示需要抓包？</summary>
+          <div class="faq__body">部分查询需要读取游戏内的实时数据，这些数据只能通过抓包（Suite）获取。参考<a href="#capture">抓包与 Suite</a>一节上传一次就可以了。</div>
+        </details>
+        <details class="faq">
+          <summary>MySekai 查询支持国服吗？</summary>
+          <div class="faq__body">暂不支持国服，国服账号查询 MySekai 时会查不到数据。</div>
+        </details>
+        <details class="faq">
+          <summary>指令太多记不住怎么办？</summary>
+          <div class="faq__body">在 HrukiBot 的任意指令后加 <code>-help</code> 或 <code>-h</code> 就能看到说明，例如 <code>/组卡 -help</code>。也可以在本页顶部的搜索框里按关键词查找。</div>
+        </details>
+        <details class="faq">
+          <summary>想查另一个区服的账号？</summary>
+          <div class="faq__body">在指令前加区服代码即可：<code>jp</code> 日服、<code>cn</code> 国服、<code>tw</code> 台服、<code>kr</code> 韩服、<code>en</code> 国际服，例如 <code>/tw个人信息</code>。</div>
+        </details>
+        <details class="faq">
+          <summary>发现 Bug 或者想加新功能？</summary>
+          <div class="faq__body">直接在群里联系 Bot主「七罪Qiz」，把指令、截图和期望的效果一起说清楚，会更容易定位问题。</div>
+        </details>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="翻页">
+      <a href="index.html"><span>上一页</span><b>首页</b></a>
+      <a class="is-next" href="display.html"><span>下一页</span><b>效果展示</b></a>
+    </nav>
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand__mark"><img src="assets/img/minori-avatar.png" alt="" width="469" height="429" decoding="async"></span>
+          <span class="brand__text"><b>花花Bot</b><span>Hanasato Minori</span></span>
+        </a>
+        <p>以《世界计划 缤纷舞台！ feat. 初音未来》中「MORE MORE JUMP!」的花里实乃里为主题的群 Bot 文档站。</p>
+      </div>
+      <div class="footer-col">
+        <h3>站内导航</h3>
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="help.html">使用帮助</a></li>
+          <li><a href="display.html">效果展示</a></li>
+          <li><a href="songs.html">歌曲一览</a></li>
+          <li><a href="games.html">摸摸豪斯</a></li>
+          <li><a href="changelog.html">更新日志</a></li>
+          <li><a href="index.html#about">角色档案</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Bot 文档</h3>
+        <ul>
+          <li><a href="https://neo.haruki.seiunx.com/bot-help/" target="_blank" rel="noopener">HrukiBot 帮助文档</a></li>
+          <li><a href="https://sakura-bot.cn/#/rhythm-games/project-sekai" target="_blank" rel="noopener">SakuraBot 指令文档</a></li>
+          <li><a href="help.html#capture">抓包与 Suite</a></li>
+          <li><a href="help.html#faq">常见问题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>相关链接</h3>
+        <ul>
+          <li><a href="https://pjsekai.sega.jp/" target="_blank" rel="noopener">世界计划 日服官网</a></li>
+          <li><a href="https://pjsk.nvsgames.cn/" target="_blank" rel="noopener">世界计划 国服官网</a></li>
+          <li><a href="https://neo.haruki.seiunx.com/bot-help/" target="_blank" rel="noopener">Haruki 工具箱</a></li>
+          <li><a href="https://chartview.unipjsk.com/musics" target="_blank" rel="noopener">谱面预览 WebSekai</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span data-year>2026</span> 花花Bot · Built by「七罪Qiz」 · 本站为粉丝作品，与 SEGA / Colorful Palette 无关</p>
+      <p>Made with MMDown</p>
+    </div>
+    <div class="footer-license"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2026181258号-1</a></div>
+  </div>
+</footer>
+<aside class="player" id="player" aria-label="站点背景音乐">
+  <div class="player__cover"><img id="player-cover" src="assets/img/cover-clover.png" alt="天使のクローバー 歌曲封面" width="46" height="46"></div>
+  <div class="player__meta">
+    <p class="player__title" id="player-title">天使のクローバー</p>
+    <p class="player__artist" id="player-artist">花里みのり — MORE MORE JUMP!</p>
+    <div class="player__bar" id="player-bar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="player__fill" id="player-fill"></div>
+    </div>
+  </div>
+  <button class="player__play player__play--prev" id="player-prev" type="button" aria-label="上一首"><svg class="icon" aria-hidden="true"><use href="#i-prev"></use></svg></button>
+  <button class="player__play" id="player-toggle" type="button" aria-label="播放" aria-pressed="false">
+    <svg class="icon icon-play" aria-hidden="true"><use href="#i-play"></use></svg><svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"></use></svg>
+  </button>
+  <button class="player__play player__play--next" id="player-next" type="button" aria-label="下一首"><svg class="icon" aria-hidden="true"><use href="#i-next"></use></svg></button>
+  <button class="player__list-btn" id="player-list" type="button" aria-label="播放列表" aria-expanded="false" aria-controls="playlist"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg><span class="player__badge">1</span></button>
+  <span class="player__hint">点击播放</span>
+  <span class="player__time" id="player-time">0:00 / 0:00</span>
+  <audio id="player-audio" src="assets/audio/angel-clover.mp3" preload="metadata"></audio>
+  <div class="playlist" id="playlist" hidden>
+    <p class="playlist__head">网站主题曲 · 1 首</p>
+    <ol class="playlist__list">
+    <li><button class="playlist__item is-current" type="button" data-track="0" data-src="assets/audio/angel-clover.mp3">
+      <img src="assets/img/cover-clover.png" alt="" width="34" height="34" loading="lazy">
+      <span class="playlist__text"><b>天使のクローバー</b><span>花里みのり — MORE MORE JUMP!</span></span>
+      <span class="playlist__eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button></li>
+    </ol>
+  </div>
+</aside>
+<div class="chat" id="chat" data-endpoint="http://minoribot-qiz.art:8081/api/chat" data-prefix="">
+  <button class="chat__launcher" id="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel" aria-label="和花里实乃里聊天">
+    <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>
+    <span class="chat__pulse" aria-hidden="true"></span>
+  </button>
+  <section class="chat__panel" id="chat-panel" hidden aria-label="与花里实乃里对话">
+    <header class="chat__head">
+      <img class="chat__avatar" src="assets/img/minori-avatar-round.png" alt="" width="40" height="40">
+      <span class="chat__who">
+        <b>花里实乃里</b>
+        <span class="chat__status"><i></i>AstrBot · 在线</span>
+      </span>
+      <button class="chat__icon" id="chat-clear" type="button" aria-label="清空对话" title="清空对话"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+      <button class="chat__icon" id="chat-close" type="button" aria-label="关闭对话" title="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </header>
+    <div class="chat__log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <div class="chat__suggest" id="chat-suggest">
+      <button type="button" data-say="今天运势怎么样？">今天运势怎么样？</button>
+      <button type="button" data-say="推荐一首好听的歌吧">推荐一首歌</button>
+      <button type="button" data-say="陪我聊两句吧">陪我聊天</button>
+    </div>
+    <form class="chat__form" id="chat-form" autocomplete="off">
+      <textarea class="chat__input" id="chat-input" rows="1" maxlength="500" placeholder="和实乃里说点什么…" aria-label="输入消息"></textarea>
+      <button class="chat__send" id="chat-send" type="submit" aria-label="发送"><svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg></button>
+    </form>
+    <p class="chat__note">由 AstrBot 驱动 · AI 生成内容可能不准确，仅供娱乐</p>
+  </section>
+</div>
+<script src="assets/js/main.js?v=mw7abl21" defer></script>
+<script src="assets/js/chat.js?v=mw4mm9iv" defer></script>
+
+</body>
+</html>

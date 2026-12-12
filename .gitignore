@@ -1,0 +1,20 @@
+# ---- 敏感 / 运行期数据（绝不上传）----
+server/config.json
+server/scores.json
+server/__pycache__/
+*.pyc
+
+# ---- 交付包 / 打包产物 / 临时目录 ----
+*.zip
+docs/new/
+docs/handover/
+docs/.tmp*/
+docs/.install*/
+
+# ---- 系统杂项 ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+# ---- 开发过程截图（体积大，按需单独提供）----
+docs/*.png

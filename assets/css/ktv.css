@@ -1,0 +1,2365 @@
+/* ============================================================
+   花花Bot · KTV 歌词页 & 全曲点歌台样式表
+   仅作用于 .page-ktv 与 .page-songs（歌曲一览），不改动 main.css
+   ============================================================ */
+
+/* ---------- 公共基础 ---------- */
+.page-ktv,
+.page-songs {
+  --ktv-accent: var(--coral, #f4785f);
+  --ktv-accent-2: var(--rose, #ec6b87);
+  --ktv-glass: rgba(255, 255, 255, 0.78);
+  --ktv-glass-strong: rgba(255, 255, 255, 0.92);
+  --ktv-stage-bg: #1c1833;
+  --ktv-stage-edge: rgba(255, 255, 255, 0.14);
+  --ktv-glow-1: rgba(244, 120, 95, 0.24);
+  --ktv-glow-2: rgba(140, 200, 238, 0.24);
+}
+
+[data-theme="dark"] .page-ktv,
+[data-theme="dark"] .page-songs {
+  --ktv-glass: rgba(30, 26, 57, 0.76);
+  --ktv-glass-strong: rgba(24, 20, 48, 0.92);
+  --ktv-stage-bg: #110e24;
+  --ktv-stage-edge: rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   一、KTV 播放页（.page-ktv）
+   ============================================================ */
+
+/* 精简顶栏面包屑与快捷操作，让舞台和字幕首屏完整可见 */
+/* 隐藏与 KTV 播放器冲突的站内悬浮背景音乐唱片（保留 HTML 结构以兼容 main.js） */
+.page-ktv .player {
+  display: none !important;
+}
+
+.page-ktv .ktv-topbar {
+  padding-top: 1.1rem;
+  padding-bottom: 0.75rem;
+}
+
+.page-ktv .ktv-topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.page-ktv .ktv-topbar .crumbs {
+  margin: 0;
+}
+
+.page-ktv .ktv-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.page-ktv .ktv-section {
+  padding-top: 0.25rem;
+  padding-bottom: clamp(2.5rem, 4vw, 4rem);
+}
+
+/* 主舞台容器：统一玻璃质感工作室外壳 */
+.page-ktv .ktv {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* ---------- 1. 曲目信息头 ---------- */
+.page-ktv .ktv__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(65% 120% at 0% 0%, rgba(255, 204, 170, 0.22), transparent 65%),
+    radial-gradient(50% 120% at 100% 0%, rgba(140, 200, 238, 0.16), transparent 65%),
+    var(--surface);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .page-ktv .ktv__head {
+  background:
+    radial-gradient(65% 120% at 0% 0%, rgba(244, 120, 95, 0.14), transparent 65%),
+    radial-gradient(50% 120% at 100% 0%, rgba(140, 200, 238, 0.12), transparent 65%),
+    var(--surface);
+}
+
+.page-ktv .ktv__jacket-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px -10px rgba(44, 39, 67, 0.35);
+}
+
+.page-ktv .ktv__jacket {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.page-ktv .ktv__jacket-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+  color: var(--muted);
+}
+
+.page-ktv .ktv__jacket-fallback[hidden] {
+  display: none;
+}
+
+.page-ktv .ktv__jacket-fallback .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.page-ktv .ktv__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-ktv .ktv__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.page-ktv .ktv__meta h1 {
+  font-size: clamp(1.12rem, 2.2vw, 1.48rem);
+  font-weight: 750;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-ktv .ktv__badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.page-ktv .ktv__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.page-ktv .ktv__badge--sekai {
+  background: rgba(244, 120, 95, 0.12);
+  border-color: rgba(244, 120, 95, 0.28);
+  color: var(--coral);
+}
+
+.page-ktv .ktv__badge--vs {
+  background: rgba(51, 204, 187, 0.12);
+  border-color: rgba(51, 204, 187, 0.32);
+  color: #169c8e;
+}
+
+[data-theme="dark"] .page-ktv .ktv__badge--vs {
+  color: #5ee3d4;
+}
+
+.page-ktv .ktv__badge--unit {
+  border-color: color-mix(in srgb, var(--unit-c, var(--coral)) 38%, transparent);
+  background: color-mix(in srgb, var(--unit-c, var(--coral)) 12%, transparent);
+  color: var(--ink);
+}
+
+.page-ktv .ktv__badge--unit i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--unit-c, var(--coral));
+  display: inline-block;
+}
+
+.page-ktv .ktv__badge--fallback {
+  background: rgba(242, 196, 99, 0.16);
+  border-color: rgba(242, 196, 99, 0.42);
+  color: #9e6c12;
+}
+
+[data-theme="dark"] .page-ktv .ktv__badge--fallback {
+  color: #f6d586;
+}
+
+.page-ktv .ktv__sub {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-ktv .ktv__nav-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+}
+
+.page-ktv .ktv-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 36px;
+  padding: 0.42rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease),
+    color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.page-ktv .ktv-pill-btn:hover:not(:disabled) {
+  border-color: rgba(244, 120, 95, 0.5);
+  color: var(--coral);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-xs);
+}
+
+.page-ktv .ktv-pill-btn:disabled,
+.page-ktv .ktv-pill-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.page-ktv .ktv-pill-btn--icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.page-ktv .ktv-pill-btn--primary {
+  background: linear-gradient(135deg, var(--coral), var(--rose));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(244, 120, 95, 0.75);
+}
+
+.page-ktv .ktv-pill-btn--primary:hover:not(:disabled) {
+  color: #fff;
+  border-color: transparent;
+  filter: brightness(1.04);
+  box-shadow: 0 10px 20px -8px rgba(244, 120, 95, 0.85);
+}
+
+/* ---------- 2. 沉浸式舞台（卡面 + 双行字幕） ---------- */
+.page-ktv .ktv__stage {
+  position: relative;
+  padding: 1.15rem 1.25rem 1.15rem;
+  overflow: hidden;
+  background:
+    radial-gradient(68% 90% at 20% 0%, var(--ktv-glow-1), transparent 62%),
+    radial-gradient(68% 90% at 80% 0%, var(--ktv-glow-2), transparent 62%),
+    linear-gradient(180deg, var(--surface-3) 0%, var(--surface-2) 100%);
+  transition: background 0.5s ease;
+}
+
+[data-theme="dark"] .page-ktv .ktv__stage {
+  background:
+    radial-gradient(68% 90% at 20% 0%, var(--ktv-glow-1), transparent 62%),
+    radial-gradient(68% 90% at 80% 0%, var(--ktv-glow-2), transparent 62%),
+    linear-gradient(180deg, #17132f 0%, #1d1839 100%);
+}
+
+/* 曲绘柔焦氛围底图 */
+.page-ktv .ktv__backdrop {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(42px) saturate(1.25);
+  opacity: 0.16;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+[data-theme="dark"] .page-ktv .ktv__backdrop {
+  opacity: 0.22;
+}
+
+/* 舞台顶部点阵纹理 */
+.page-ktv .ktv__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+/* 角色卡面池（统一动效曲线 --ktv-cast-dur / --ktv-cast-ease，去掉与 flex-grow 线程不同步的 img scale 缩放） */
+.page-ktv .ktv__cast {
+  --ktv-cast-dur: 0.42s;
+  --ktv-cast-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.55rem;
+  height: 330px;
+}
+
+.page-ktv .ktv-cast__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-3));
+  cursor: pointer;
+  border-radius: 18px;
+  overflow: hidden;
+  opacity: 0.86;
+  box-shadow: 0 6px 18px -12px rgba(32, 24, 58, 0.35);
+  transition:
+    flex-grow var(--ktv-cast-dur) var(--ktv-cast-ease),
+    opacity var(--ktv-cast-dur) var(--ktv-cast-ease),
+    box-shadow var(--ktv-cast-dur) var(--ktv-cast-ease);
+}
+
+.page-ktv .ktv-cast__item:hover {
+  opacity: 0.96;
+}
+
+.page-ktv .ktv-cast__item.is-singing {
+  flex-grow: 1.8;
+  opacity: 1;
+  box-shadow: 0 18px 34px -16px rgba(32, 24, 58, 0.48);
+}
+
+.page-ktv .ktv-cast__item > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 8%;
+  pointer-events: none;
+  /* 非演唱角色：保留色彩、整体压暗（像关了灯的站位），不用黑白照
+     （去掉独立 transform:scale，避免与主线程 flex-grow 产生 1~2 帧不同步错位） */
+  filter: brightness(0.4) saturate(0.85) contrast(0.96);
+  transition:
+    filter var(--ktv-cast-dur) var(--ktv-cast-ease),
+    opacity 0.25s ease;
+}
+
+.page-ktv .ktv-cast__item:hover > img {
+  filter: brightness(0.62) saturate(0.96) contrast(1);
+}
+
+.page-ktv .ktv-cast__item.is-singing > img {
+  filter: brightness(1.02) saturate(1.05);
+}
+
+
+[data-theme="dark"] .page-ktv .ktv-cast__item:not(.is-singing) > img {
+  filter: brightness(0.55) saturate(0.9) contrast(0.98);
+}
+
+.page-ktv .ktv-cast__item.is-swapping > img {
+  opacity: 0.35;
+}
+
+/* 断网或卡面缺失时的优雅降级 */
+.page-ktv .ktv-cast__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c, #f4785f) 28%, var(--surface-2)), var(--surface-3));
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.page-ktv .ktv-cast__fallback img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--c, var(--coral));
+  transform: none !important;
+}
+
+.page-ktv .ktv-cast__guest-emblem {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c, var(--coral)) 22%, var(--surface));
+  border: 2px solid var(--c, var(--coral));
+  color: var(--ink);
+  box-shadow: 0 8px 20px -10px var(--c, var(--coral));
+}
+
+.page-ktv .ktv-cast__guest-emblem .icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* 卡片底部暗角（让角色名签无论卡面明暗都清晰） */
+.page-ktv .ktv-cast__item::before {
+  content: "";
+  position: absolute;
+  inset: 52% 0 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(22, 18, 42, 0.72), rgba(22, 18, 42, 0.18) 55%, transparent);
+  pointer-events: none;
+}
+
+/* 正在唱的那块描一圈角色色（::after 盖在图片上面，与卡片展宽同一条动效曲线） */
+.page-ktv .ktv-cast__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition: box-shadow var(--ktv-cast-dur, 0.42s) var(--ktv-cast-ease, cubic-bezier(0.25, 1, 0.5, 1));
+  pointer-events: none;
+}
+
+.page-ktv .ktv-cast__item.is-singing::after {
+  box-shadow:
+    inset 0 0 0 3px var(--c),
+    inset 0 0 24px -6px var(--c);
+}
+
+/* 点击卡面应援打 call 动效（卡片微弹 + 舞台氛围脉冲 + 点击粒子特效） */
+.page-ktv .ktv-cast__item.is-cheered {
+  animation: ktv-card-cheer 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ktv-card-cheer {
+  0%   { transform: scale(1); }
+  32%  { transform: scale(0.97); }
+  68%  { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+
+/* 全屏演唱会应援荧光特效（点击角色卡触发） */
+.ktv-fx-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--fx-x, 50%) var(--fx-y, 40%),
+    color-mix(in srgb, var(--fx-c, #f4785f) 32%, transparent) 0%,
+    color-mix(in srgb, var(--fx-c, #f4785f) 10%, transparent) 34%,
+    transparent 64%
+  );
+  box-shadow: inset 0 0 130px -16px var(--fx-c, #f4785f);
+  animation: ktv-fx-screen 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ktv-fx-screen {
+  0%   { opacity: 0; }
+  16%  { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+.ktv-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ktv-fx-ring {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 2.5px solid var(--fx-c, #f4785f);
+  box-shadow: 0 0 24px var(--fx-c, #f4785f);
+  animation: ktv-fx-ring 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ktv-fx-ring {
+  0%   { transform: scale(0.4); opacity: 0.95; }
+  100% { transform: scale(6.2); opacity: 0; }
+}
+
+.ktv-fx-spark {
+  position: fixed;
+  width: var(--fx-sz, 14px);
+  height: var(--fx-sz, 14px);
+  margin: calc(var(--fx-sz, 14px) / -2) 0 0 calc(var(--fx-sz, 14px) / -2);
+  color: var(--fx-c, #f4785f);
+  filter: drop-shadow(0 0 8px var(--fx-c, #f4785f));
+  animation: ktv-fx-spark 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ktv-fx-spark {
+  0% {
+    transform: translate(0, 0) scale(0.45) rotate(0deg);
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(var(--dx, 0px), var(--dy, -70px)) scale(1.1) rotate(var(--rot, 120deg));
+    opacity: 0;
+  }
+}
+
+.ktv-fx-tag {
+  position: fixed;
+  padding: 0.16rem 0.56rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #241c34;
+  background: var(--fx-c, #ffccaa);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  animation: ktv-fx-tag 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ktv-fx-tag {
+  0%   { transform: translate(-50%, -40%) scale(0.75); opacity: 0; }
+  18%  { transform: translate(-50%, -85%) scale(1.04); opacity: 1; }
+  100% { transform: translate(-50%, -210%) scale(0.95); opacity: 0; }
+}
+
+/* KTV 起唱 4 拍倒数圆点（植树问题对齐：提前亮 4 颗准备 → 4 拍依次熄灭 → 末拍熄灭后等满 1 拍正好开唱） */
+.page-ktv .ktv__countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  min-height: 1.25rem;
+  margin-bottom: 0.1rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, visibility 0.16s ease;
+}
+
+.page-ktv .ktv__countdown.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.page-ktv .ktv__countdown.is-right {
+  justify-content: flex-end;
+}
+
+.page-ktv .ktv__beat {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--cd-c, var(--coral)) 42%, var(--line-strong));
+  background: transparent;
+  opacity: 0.48;
+  transform: scale(0.86);
+  transition: transform 0.14s var(--ease), opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.page-ktv .ktv__beat.is-lit {
+  background: var(--cd-c, var(--coral));
+  border-color: var(--cd-c, var(--coral));
+  opacity: 0.96;
+  transform: scale(1);
+  box-shadow: 0 0 10px -1px var(--cd-c, var(--coral));
+}
+
+.page-ktv .ktv__beat.is-lead {
+  transform: scale(1.12);
+  opacity: 1;
+  box-shadow: 0 0 14px 0 var(--cd-c, var(--coral));
+}
+
+.page-ktv .ktv__beat.is-dropping {
+  animation: ktv-beat-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ktv-beat-drop {
+  0% {
+    background: var(--cd-c, var(--coral));
+    border-color: #fff;
+    opacity: 1;
+    transform: scale(1.52);
+    box-shadow: 0 0 0 0 var(--cd-c, var(--coral)), 0 0 18px 2px var(--cd-c, var(--coral));
+  }
+  42% {
+    background: color-mix(in srgb, var(--cd-c, var(--coral)) 35%, transparent);
+    border-color: var(--cd-c, var(--coral));
+    opacity: 0.9;
+    transform: scale(1.06);
+    box-shadow: 0 0 0 9px transparent, 0 0 10px -2px var(--cd-c, var(--coral));
+  }
+  100% {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--cd-c, var(--coral)) 42%, var(--line-strong));
+    opacity: 0.48;
+    transform: scale(0.86);
+    box-shadow: none;
+  }
+}
+
+/* 角色名签 */
+.page-ktv .ktv-cast__name {
+  position: absolute;
+  left: 50%;
+  bottom: 0.6rem;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(20, 17, 40, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+  max-width: calc(100% - 0.8rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    background-color var(--ktv-cast-dur, 0.42s) var(--ktv-cast-ease, cubic-bezier(0.25, 1, 0.5, 1)),
+    color var(--ktv-cast-dur, 0.42s) var(--ktv-cast-ease, cubic-bezier(0.25, 1, 0.5, 1)),
+    border-color var(--ktv-cast-dur, 0.42s) var(--ktv-cast-ease, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.page-ktv .ktv-cast__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--coral));
+  flex: none;
+}
+
+.page-ktv .ktv-cast__item.is-singing .ktv-cast__name {
+  background: var(--c, var(--coral));
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #241c34;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.38);
+}
+
+.page-ktv .ktv-cast__item.is-singing .ktv-cast__dot {
+  background: #241c34;
+}
+
+/* 舞台空状态 */
+.page-ktv .ktv__cast:empty::after {
+  content: "暂无演唱者卡面素材";
+  margin: auto;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* ---------- 3. 双行交替 KTV 字幕剧场（上方卡面实时倒影 + 细腻网点 + 双层动漫描边大字） ---------- */
+.page-ktv .ktv__overlay {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.85rem;
+  padding: 1.15rem 1.65rem 1.1rem;
+  min-height: 168px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+  background: var(--ktv-glass-strong);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 30px -20px rgba(44, 39, 67, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.28rem;
+}
+
+[data-theme="dark"] .page-ktv .ktv__overlay {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 34px -20px rgba(0, 0, 0, 0.65);
+}
+
+/* 细腻演唱会屏幕网点层，叠在卡面倒影之上、字幕本体之下 */
+.page-ktv .ktv__overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(rgba(255, 255, 255, 0.42) 1.1px, transparent 1.1px) 0 0 / 11px 11px;
+}
+
+[data-theme="dark"] .page-ktv .ktv__overlay::before {
+  background: radial-gradient(rgba(255, 255, 255, 0.07) 1.1px, transparent 1.1px) 0 0 / 11px 11px;
+}
+
+/* 必须遵守渲染规则 #6：display:flex; align-items:center + 内部包一层 span.ktv__text */
+.page-ktv .ktv__row {
+  margin: 0;
+  min-height: 4.1rem;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-jp, var(--font-sans));
+  letter-spacing: 0.03em;
+  transition: opacity 0.22s ease;
+}
+
+.page-ktv .ktv__row--top {
+  justify-content: flex-start;
+  padding-right: 10%;
+}
+
+.page-ktv .ktv__row--bottom {
+  justify-content: flex-end;
+  padding-left: 10%;
+}
+
+.page-ktv .ktv__karaoke {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.page-ktv .ktv__text {
+  display: block;
+  max-width: 100%;
+}
+
+/* 双层动漫描边 KTV 大字（0 重影、不吃字心）：
+ * Layer 1 (.ktv__text--base)：纯白字心 + 锐利深色外描边 (paint-order: stroke fill) + 柔和外光晕
+ * Layer 2 (.ktv__text--fill)：零描边 100% 纯正官方应援色 / .ktv-rb 独立字心渐变，随逐字时间轴丝滑左→右点亮
+ */
+.page-ktv .ktv__row.is-current {
+  --lyr-stroke: 5.0px;
+  --lyr-stroke-c: #221b33;
+  font-size: clamp(1.42rem, 2.8vw, 2.12rem);
+  font-weight: 900;
+  line-height: 1.78;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+[data-theme="dark"] .page-ktv .ktv__row.is-current {
+  --lyr-stroke: 5.2px;
+  --lyr-stroke-c: #140f24;
+  text-shadow: none;
+}
+
+.page-ktv .ktv__text--base {
+  position: relative;
+  z-index: 1;
+  user-select: text;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  -webkit-text-stroke: var(--lyr-stroke) var(--lyr-stroke-c);
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  filter:
+    drop-shadow(0 0 6px var(--ktv-halo, rgba(255, 255, 255, 0.85)))
+    drop-shadow(0 2px 5px rgba(24, 18, 42, 0.24));
+}
+
+[data-theme="dark"] .page-ktv .ktv__text--base {
+  filter:
+    drop-shadow(0 0 10px var(--ktv-halo-dark, rgba(255, 255, 255, 0.42)))
+    drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
+}
+
+.page-ktv .ktv__text--base,
+.page-ktv .ktv__text--base * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-image: none !important;
+  text-shadow: none !important;
+}
+
+.page-ktv .ktv__text--base rt {
+  -webkit-text-stroke: calc(var(--lyr-stroke) * 0.6) var(--lyr-stroke-c);
+  paint-order: stroke fill;
+}
+
+.page-ktv .ktv__text--fill {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-text-stroke: 0 transparent;
+  text-shadow: none;
+  filter: none;
+  will-change: mask-image, clip-path;
+}
+
+.page-ktv .ktv__text--fill * {
+  -webkit-text-stroke: 0 transparent;
+  text-shadow: none;
+}
+
+.page-ktv .ktv__row--top .ktv__text {
+  text-align: left;
+}
+
+.page-ktv .ktv__row--bottom .ktv__text {
+  text-align: right;
+}
+
+/* 预读下一句（与当前句接近的清晰字号 + 纯白深边，接棒切句时不突兀猛涨） */
+.page-ktv .ktv__row.is-next {
+  font-size: clamp(1.3rem, 2.55vw, 1.92rem);
+  font-weight: 850;
+  line-height: 1.78;
+  letter-spacing: 0.038em;
+  opacity: 0.94;
+}
+
+.page-ktv .ktv__text--next {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  -webkit-text-stroke: 4.5px #221b33;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 5px rgba(24, 18, 42, 0.2));
+}
+
+[data-theme="dark"] .page-ktv .ktv__text--next {
+  -webkit-text-stroke: 4.6px #140f24;
+  opacity: 0.88;
+  filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.5));
+}
+
+/* 舞台下方同步译文条（仅勾选译文且有译文时显示） */
+.page-ktv .ktv__stage-trans {
+  margin: 0.25rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px dashed rgba(44, 39, 67, 0.16);
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(36, 28, 52, 0.85);
+  min-height: 1.4rem;
+  transition: opacity 0.2s ease;
+}
+
+[data-theme="dark"] .page-ktv .ktv__stage-trans {
+  border-top-color: rgba(255, 255, 255, 0.14);
+  color: rgba(238, 235, 250, 0.85);
+}
+
+.page-ktv .ktv__stage-trans[hidden] {
+  display: none;
+}
+
+.page-ktv .ktv__stage-trans.is-empty {
+  opacity: 0;
+  visibility: hidden;
+  border-top-color: transparent;
+}
+
+.page-ktv .ktv__overlay.is-idle .ktv__stage-trans {
+  opacity: 0;
+}
+
+/* 没歌词时的间奏提示 */
+.page-ktv .ktv__overlay.is-idle::after {
+  content: "♪";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.8rem;
+  color: var(--muted);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* 注音排版优化 */
+.page-ktv ruby {
+  ruby-position: over;
+}
+
+.page-ktv rt {
+  font-size: 0.45em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  opacity: 1;
+}
+
+/* 舞台与歌词表同步响应注音开关 */
+.page-ktv .ktv.no-ruby rt {
+  display: none;
+}
+
+/* ---------- 4. 分词 & 竖向渐变着色（严格遵守规则 #1-#7） ---------- */
+.page-ktv .ktv-seg {
+  transition: color 0.2s ease;
+}
+
+.page-ktv .ktv-line.is-current .ktv-seg[data-c] {
+  color: var(--ct, var(--c));
+}
+
+[data-theme="dark"] .page-ktv .ktv-line.is-current .ktv-seg[data-c] {
+  color: var(--c);
+}
+
+.page-ktv .ktv-line.is-current .ktv-seg[data-c] + .ktv-seg[data-c] {
+  margin-left: 0.1rem;
+}
+
+/* 字幕区背景：上方卡面的倒影（翻转 + 大半径虚化 + 向下淡出） */
+.page-ktv .ktv__reflection {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  filter: blur(20px) saturate(1.35) brightness(1.06);
+  opacity: 0.72;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%);
+}
+
+.page-ktv .ktv__reflection img {
+  width: 0;
+  min-width: 0;
+  flex: 1 1 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  /* 单个图片自身翻转成倒影（不能翻容器，否则会翻到面板外面去）；flex-grow 与上方卡面完全同速同曲线联动 */
+  transform: scaleY(-1);
+  transition: flex-grow 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+[data-theme="dark"] .page-ktv .ktv__reflection {
+  opacity: 0.44;
+}
+
+/* 字幕本体压在倒影与网点层之上 */
+.page-ktv .ktv__overlay > .ktv__row,
+.page-ktv .ktv__overlay > .ktv__countdown,
+.page-ktv .ktv__overlay > .ktv__stage-trans {
+  position: relative;
+  z-index: 1;
+}
+
+/* 舞台单人句大字（外描边托底，直接展示 100% 纯正官方应援色 --co） */
+.page-ktv .ktv__row .ktv__text--fill .ktv-seg[data-c] {
+  color: var(--co, var(--c));
+  -webkit-text-fill-color: var(--co, var(--c));
+}
+
+/* 多人同句：渐变独立作用在每个正文字符本体 .ktv-rb 与注音 rt 各自的 inline 字心盒子上
+ * 彻底根治「上方假名注音吞掉首位角色颜色」以及「无注音字符少色 / 多行折行偏色」问题，且与底层 0px 严丝合缝对齐 */
+.page-ktv .ktv__row .ktv__text--fill .ktv-seg.is-lg .ktv-rb,
+.page-ktv .ktv__row .ktv__text--fill .ktv-seg.is-lg rt {
+  background-image: var(--lg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+.page-ktv .ktv__row .ktv-seg + .ktv-seg {
+  margin-left: 0.08em;
+}
+
+/* 单字分色时字与字之间不加空隙 */
+.page-ktv .ktv__row .ktv-char + .ktv-char,
+.page-ktv .ktv-line.is-current .ktv-char + .ktv-char {
+  margin-left: 0;
+}
+
+/* ---------- 5. 控制栏（播放 / 进度条 / 音量 / 胶囊开关） ---------- */
+.page-ktv .ktv__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.35rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.page-ktv .ktv__transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+}
+
+.page-ktv .ktv__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 96px;
+  min-height: 42px;
+  padding: 0.52rem 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--coral), var(--rose));
+  box-shadow: 0 8px 18px -8px rgba(244, 120, 95, 0.78);
+  cursor: pointer;
+  transition: filter 0.18s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.page-ktv .ktv__play:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 10px 22px -8px rgba(244, 120, 95, 0.92);
+}
+
+.page-ktv .ktv__play:active {
+  transform: scale(0.98);
+}
+
+.page-ktv .ktv__play .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* 可拖动进度条（带前奏起唱点标记 + 悬浮时间提示） */
+.page-ktv .ktv__progress {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.page-ktv .ktv__bar {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.page-ktv .ktv__track {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  overflow: visible;
+}
+
+.page-ktv .ktv__intro-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px 0 0 999px;
+  background: rgba(140, 200, 238, 0.35);
+  pointer-events: none;
+}
+
+.page-ktv .ktv__fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--coral-soft), var(--coral), var(--rose));
+}
+
+.page-ktv .ktv__thumb {
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--coral);
+  box-shadow: 0 2px 8px rgba(44, 39, 67, 0.28);
+  transform: translateY(-50%) scale(0.82);
+  opacity: 0.92;
+  transition: transform 0.16s var(--ease), opacity 0.16s ease;
+  pointer-events: none;
+}
+
+.page-ktv .ktv__bar:hover .ktv__thumb,
+.page-ktv .ktv__bar:focus-visible .ktv__thumb,
+.page-ktv .ktv__bar.is-dragging .ktv__thumb {
+  transform: translateY(-50%) scale(1.12);
+  opacity: 1;
+}
+
+.page-ktv .ktv__hover-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  padding: 0.14rem 0.45rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  white-space: nowrap;
+}
+
+.page-ktv .ktv__bar:hover .ktv__hover-tip,
+.page-ktv .ktv__bar.is-dragging .ktv__hover-tip {
+  opacity: 1;
+}
+
+.page-ktv .ktv__time {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* 音量控件 */
+.page-ktv .ktv__vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+}
+
+.page-ktv .ktv__vol-range {
+  width: 68px;
+  accent-color: var(--coral);
+  cursor: pointer;
+}
+
+/* 胶囊式选项开关（替代原生复选框） */
+.page-ktv .ktv__toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.page-ktv .ktv__toggle-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.page-ktv .ktv__toggle-chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.page-ktv .ktv__toggle-chip:hover {
+  color: var(--ink);
+}
+
+.page-ktv .ktv__toggle-chip:has(input:checked) {
+  background: var(--surface);
+  color: var(--coral);
+  box-shadow: var(--shadow-xs);
+}
+
+.page-ktv .ktv__toggle-chip:has(input:focus-visible) {
+  box-shadow: var(--ring);
+}
+
+/* ---------- 6. 歌词表与演唱者图例 ---------- */
+.page-ktv .ktv__lyrics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.page-ktv .ktv__legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.page-ktv .ktv__legend-label {
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--muted);
+  margin-right: 0.15rem;
+}
+
+.page-ktv .ktv-singer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.18rem 0.56rem 0.18rem 0.24rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.page-ktv .ktv-singer-chip img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--c, var(--coral));
+  background: #fff;
+}
+
+.page-ktv .ktv-singer-chip:hover {
+  border-color: var(--c, var(--coral));
+}
+
+.page-ktv .ktv-singer-chip.is-filter {
+  border-color: var(--c, var(--coral));
+  background: color-mix(in srgb, var(--c, var(--coral)) 22%, var(--surface));
+  box-shadow: 0 2px 10px -4px var(--c, var(--coral));
+}
+
+.page-ktv .ktv__lyrics-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page-ktv .ktv__recenter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 120, 95, 0.38);
+  background: rgba(244, 120, 95, 0.1);
+  color: var(--coral);
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.page-ktv .ktv__recenter[hidden] {
+  display: none;
+}
+
+.page-ktv .ktv__recenter:hover {
+  background: rgba(244, 120, 95, 0.18);
+}
+
+.page-ktv .ktv__lyrics-hint {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* 歌词滚动列表 */
+.page-ktv .ktv__lyrics {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0.9rem 1.35rem;
+  max-height: 440px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  background: var(--surface);
+}
+
+.page-ktv .ktv-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.62rem 1rem;
+  margin-bottom: 0.2rem;
+  border-radius: 14px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  opacity: 0.58;
+  transition: background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.page-ktv .ktv-line:hover {
+  opacity: 0.92;
+  background: var(--surface-2);
+}
+
+.page-ktv .ktv-line.is-current {
+  opacity: 1;
+  background: var(--surface-2);
+  border-left-color: var(--line-c, var(--coral));
+  box-shadow: var(--shadow-xs);
+}
+
+.page-ktv .ktv-line.is-dimmed {
+  opacity: 0.22;
+}
+
+.page-ktv .ktv-line.is-highlighted {
+  opacity: 1;
+  border-left-color: var(--line-c, var(--coral));
+}
+
+.page-ktv .ktv-line__avatars {
+  display: flex;
+  min-width: 32px;
+  padding-top: 0.25rem;
+}
+
+.page-ktv .ktv-line__avatars img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  flex: none;
+}
+
+.page-ktv .ktv-line__avatars img + img {
+  margin-left: -13px;
+}
+
+.page-ktv .ktv-line__body {
+  min-width: 0;
+}
+
+.page-ktv .ktv-line__jp {
+  margin: 0;
+  font-family: var(--font-jp, var(--font-sans));
+  font-size: 1.03rem;
+  line-height: 2.05;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.page-ktv .ktv-line__tr,
+.page-ktv .ktv-line__rm {
+  margin: 0.14rem 0 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.page-ktv .ktv-line__rm {
+  font-style: italic;
+}
+
+.page-ktv .ktv-line__time {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  padding-top: 0.45rem;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+.page-ktv .ktv-line.is-current .ktv-line__time {
+  color: var(--coral);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.page-ktv .ktv__lyrics.no-trans .ktv-line__tr,
+.page-ktv .ktv__lyrics.no-romaji .ktv-line__rm,
+.page-ktv .ktv__lyrics.no-ruby rt {
+  display: none;
+}
+
+.page-ktv .ktv__note {
+  margin: 0;
+  padding: 0.9rem 1.35rem 1.15rem;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.page-ktv .ktv__note a {
+  color: var(--sky-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.page-ktv .ktv__empty {
+  padding: 3rem 1.4rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- 7. 播放页快速切歌抽屉 ---------- */
+.page-ktv .ktv-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(20, 16, 38, 0.45);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.page-ktv .ktv-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.page-ktv .ktv-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  width: min(420px, 92vw);
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s var(--ease);
+}
+
+.page-ktv .ktv-drawer.is-open {
+  transform: translateX(0);
+}
+
+.page-ktv .ktv-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-ktv .ktv-drawer__head h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.page-ktv .ktv-drawer__search {
+  padding: 0.75rem 1.15rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface-2);
+}
+
+.page-ktv .ktv-drawer__search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.48rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.page-ktv .ktv-drawer__search input:focus {
+  border-color: var(--coral);
+  box-shadow: var(--ring);
+}
+
+.page-ktv .ktv-drawer__list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.page-ktv .ktv-drawer__item {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 0.16s ease;
+}
+
+.page-ktv .ktv-drawer__item:hover {
+  background: var(--surface-2);
+}
+
+.page-ktv .ktv-drawer__item.is-active {
+  background: rgba(244, 120, 95, 0.12);
+  color: var(--coral);
+}
+
+.page-ktv .ktv-drawer__item img {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex: none;
+  background: var(--surface-3);
+}
+
+.page-ktv .ktv-drawer__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-ktv .ktv-drawer__meta b {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-ktv .ktv-drawer__meta span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-ktv .ktv-drawer__foot {
+  padding: 0.8rem 1.15rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface-2);
+}
+
+/* ============================================================
+   二、歌曲一览 / 点歌台（.page-songs）
+   ============================================================ */
+
+.page-songs .ktv-list-hero__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.page-songs .ktv-list-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* 工具栏（搜索 / 分团 / 排序） */
+.page-songs .ktv-toolbar {
+  position: sticky;
+  top: calc(var(--header-h, 70px) + 10px);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--ktv-glass-strong);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-sm);
+}
+
+.page-songs .ktv-toolbar__top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.page-songs .ktv-search {
+  position: relative;
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.page-songs .ktv-search:focus-within {
+  border-color: var(--coral);
+  box-shadow: var(--ring);
+}
+
+.page-songs .ktv-search .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  flex: none;
+}
+
+.page-songs .ktv-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  outline: none;
+}
+
+.page-songs .ktv-search__clear {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.page-songs .ktv-search__clear:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.page-songs .ktv-search__clear[hidden] {
+  display: none;
+}
+
+.page-songs .ktv-select-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.page-songs .ktv-select-group[hidden] {
+  display: none;
+}
+
+.page-songs .ktv-select-group select {
+  padding: 0.46rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* 团体 / 版本筛选标签行 */
+.page-songs .ktv-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.page-songs .ktv-chips[hidden] {
+  display: none;
+}
+
+.page-songs .ktv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.76rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.page-songs .ktv-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chip-c, var(--coral));
+}
+
+.page-songs .ktv-chip:hover {
+  border-color: var(--chip-c, var(--coral));
+  color: var(--ink);
+}
+
+.page-songs .ktv-chip.is-active {
+  background: var(--chip-c, var(--coral));
+  border-color: var(--chip-c, var(--coral));
+  color: #fff;
+}
+
+.page-songs .ktv-chip.is-active i {
+  background: #fff;
+}
+
+.page-songs .ktv-list-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  min-height: 1.4rem;
+}
+
+/* 卡片网格 */
+.page-songs .ktv-grid {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: 1.05rem;
+}
+
+.page-songs .ktv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 220px 300px;
+  transition: transform 0.22s var(--ease), box-shadow 0.25s var(--ease), border-color 0.22s ease;
+}
+
+.page-songs .ktv-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(244, 120, 95, 0.42);
+  box-shadow: var(--shadow-md);
+}
+
+.page-songs .ktv-card__cover {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+}
+
+.page-songs .ktv-card__cover img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.38s var(--ease);
+}
+
+.page-songs .ktv-card:hover .ktv-card__cover img {
+  transform: scale(1.045);
+}
+
+.page-songs .ktv-card__cover-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.page-songs .ktv-card__cover-placeholder .icon {
+  width: 40px;
+  height: 40px;
+}
+
+.page-songs .ktv-card__top-tags {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  right: 0.55rem;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.page-songs .ktv-card__id,
+.page-songs .ktv-card__ver {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+}
+
+.page-songs .ktv-card__id {
+  background: rgba(22, 18, 42, 0.62);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-songs .ktv-card__ver {
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--coral);
+}
+
+.page-songs .ktv-card__ver--vs {
+  color: #169c8e;
+}
+
+.page-songs .ktv-card__hover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(to top, rgba(22, 18, 42, 0.52), rgba(22, 18, 42, 0.14));
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.page-songs .ktv-card:hover .ktv-card__hover,
+.page-songs .ktv-card:focus-visible .ktv-card__hover {
+  opacity: 1;
+}
+
+.page-songs .ktv-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--coral), var(--rose));
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+}
+
+.page-songs .ktv-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0.78rem 0.88rem 0.85rem;
+  gap: 0.25rem;
+}
+
+.page-songs .ktv-card__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 750;
+  line-height: 1.38;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.page-songs .ktv-card__composer {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-songs .ktv-card__foot {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.page-songs .ktv-card__unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-songs .ktv-card__unit i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--unit-c, var(--coral));
+  flex: none;
+}
+
+.page-songs .ktv-card__lines {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 加载更多 / 空态 / 骨架屏 */
+.page-songs .ktv-more {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.page-songs .ktv-more[hidden] {
+  display: none;
+}
+
+.page-songs .ktv-list-empty {
+  padding: 3.5rem 1.2rem;
+  text-align: center;
+  color: var(--muted);
+  border-radius: var(--radius);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  margin-top: 1rem;
+}
+
+.page-songs .ktv-skeleton {
+  height: 265px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: ktv-shimmer 1.4s ease infinite;
+}
+
+@keyframes ktv-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============================================================
+   三、响应式适配（平板 / 手机 390px 零横向溢出）
+   ============================================================ */
+
+@media (max-width: 820px) {
+  .page-ktv .ktv__head {
+    flex-wrap: wrap;
+    padding: 0.9rem 1rem;
+  }
+
+  .page-ktv .ktv__nav-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .page-ktv .ktv__cast {
+    height: 230px;
+    gap: 0.38rem;
+  }
+
+  .page-ktv .ktv__vol {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* 隐藏与 KTV 播放器冲突的站内悬浮背景音乐唱片（保留 HTML 结构以兼容 main.js） */
+.page-ktv .player {
+  display: none !important;
+}
+
+.page-ktv .ktv-topbar {
+    padding-top: 0.85rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .page-ktv .ktv {
+    border-radius: var(--radius);
+  }
+
+  .page-ktv .ktv__jacket-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: 11px;
+  }
+
+  .page-ktv .ktv__meta h1 {
+    font-size: 1.08rem;
+  }
+
+  .page-ktv .ktv__stage {
+    padding: 0.8rem 0.75rem 0.85rem;
+  }
+
+  .page-ktv .ktv__cast {
+    height: 176px;
+    gap: 0.28rem;
+  }
+
+  .page-ktv .ktv-cast__item {
+    border-radius: 13px;
+  }
+
+  .page-ktv .ktv-cast__item.is-singing {
+    flex-grow: 2.2;
+  }
+
+  .page-ktv .ktv-cast__name {
+    font-size: 0.68rem;
+    padding: 0.14rem 0.48rem;
+    bottom: 0.35rem;
+  }
+
+  /* 手机端窄卡面仅在正在演唱（展宽）时展示完整名签，非演唱窄卡不裁切截断 */
+  .page-ktv .ktv-cast__item:not(.is-singing) .ktv-cast__name {
+    padding: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c, var(--coral));
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    justify-content: center;
+  }
+
+  .page-ktv .ktv-cast__item:not(.is-singing) .ktv-cast__name span,
+  .page-ktv .ktv-cast__item:not(.is-singing) .ktv-cast__dot {
+    display: none;
+  }
+
+  .page-ktv .chat {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .page-ktv .chat__launcher {
+    width: 44px;
+    height: 44px;
+  }
+
+
+  .page-ktv .ktv__overlay {
+    margin-top: 0.65rem;
+    padding: 0.85rem 0.95rem 0.9rem;
+    min-height: 132px;
+    border-radius: 15px;
+  }
+
+  .page-ktv .ktv__row {
+    min-height: 2.9rem;
+  }
+
+  .page-ktv .ktv__row--top {
+    padding-right: 4%;
+  }
+
+  .page-ktv .ktv__row--bottom {
+    padding-left: 4%;
+  }
+
+  .page-ktv .ktv__row.is-current {
+    --lyr-stroke: 3.6px;
+    font-size: 1.2rem;
+    line-height: 1.65;
+  }
+
+  .page-ktv .ktv__row.is-next {
+    font-size: 1.08rem;
+  }
+
+  .page-ktv .ktv__text--next {
+    -webkit-text-stroke-width: 3.2px;
+  }
+
+  .page-ktv .ktv__stage-trans {
+    font-size: 0.8rem;
+  }
+
+  .page-ktv .ktv__controls {
+    padding: 0.75rem 0.9rem;
+    gap: 0.65rem;
+  }
+
+  .page-ktv .ktv__play {
+    min-width: 84px;
+    min-height: 38px;
+    padding: 0.44rem 0.95rem;
+    font-size: 0.84rem;
+  }
+
+  .page-ktv .ktv__progress {
+    flex: 1 1 100%;
+    order: 2;
+  }
+
+  .page-ktv .ktv__toggles {
+    width: 100%;
+    justify-content: space-between;
+    order: 3;
+  }
+
+  .page-ktv .ktv__toggle-chip {
+    flex: 1;
+    justify-content: center;
+    padding: 0.32rem 0.45rem;
+  }
+
+  .page-ktv .ktv__lyrics-head {
+    padding: 0.65rem 0.9rem;
+  }
+
+  .page-ktv .ktv__lyrics-hint {
+    display: none;
+  }
+
+  .page-ktv .ktv__lyrics {
+    max-height: 340px;
+    padding: 0.55rem 0.5rem 1rem;
+  }
+
+  .page-ktv .ktv-line {
+    gap: 0.5rem;
+    padding: 0.52rem 0.65rem;
+  }
+
+  .page-ktv .ktv-line__avatars img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .page-ktv .ktv-line__avatars img + img {
+    margin-left: -12px;
+  }
+
+  .page-ktv .ktv-line__jp {
+    font-size: 0.96rem;
+  }
+
+  .page-ktv .ktv-line__time {
+    display: none;
+  }
+
+  .page-ktv .ktv__note {
+    padding: 0.8rem 0.95rem 1rem;
+  }
+
+  /* 列表页手机端两列卡片 */
+  .page-songs .ktv-toolbar {
+    position: static;
+    padding: 0.78rem;
+  }
+
+  .page-songs .ktv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.72rem;
+  }
+
+  .page-songs .ktv-card__body {
+    padding: 0.62rem 0.68rem 0.7rem;
+  }
+
+  .page-songs .ktv-card__title {
+    font-size: 0.82rem;
+  }
+}
+
+/* ============================================================
+   四、无障碍：尊重减少动态效果偏好
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .page-ktv .ktv-cast__item,
+  .page-ktv .ktv-cast__item img,
+  .page-ktv .ktv-drawer,
+  .page-ktv .ktv-drawer-backdrop,
+  .page-songs .ktv-card,
+  .page-songs .ktv-card__cover img {
+    transition: none !important;
+  }
+
+  .page-ktv .ktv__lyrics {
+    scroll-behavior: auto;
+  }
+
+  .page-ktv .ktv__text--fill {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    clip-path: none !important;
+  }
+
+  .page-songs .ktv-skeleton {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   歌曲一览卡片：难度标签 + 谱面跳转 + 纯音乐卡片
+   ============================================================ */
+.page-songs .ktv-card__diffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  margin: 0.42rem 0 0.1rem;
+}
+
+.page-songs .ktv-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
+.page-songs .ktv-diff b {
+  font-weight: 700;
+}
+
+.page-songs .ktv-diff:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+.page-songs .ktv-diff.is-chosen {
+  border-color: var(--coral);
+  color: var(--coral);
+  background: color-mix(in srgb, var(--coral) 12%, transparent);
+}
+
+.page-songs .ktv-card__chart {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16rem;
+  margin-top: 0.4rem;
+  font-size: 0.68rem;
+  color: var(--coral);
+  cursor: pointer;
+}
+
+.page-songs .ktv-card__chart .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.page-songs .ktv-card__chart:hover {
+  text-decoration: underline;
+}
+
+.page-songs .ktv-card__ver--nolrc {
+  background: rgba(141, 133, 160, 0.92);
+  color: #fff;
+}
+
+.page-songs .ktv-card--nolrc {
+  cursor: default;
+}
+
+.page-songs .ktv-card--nolrc:hover {
+  transform: none;
+}
+
+.page-songs .ktv-card--nolrc .ktv-card__cover {
+  filter: saturate(0.7);
+}
