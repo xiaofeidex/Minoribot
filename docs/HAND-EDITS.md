@@ -429,6 +429,23 @@ python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua                     # 
 - 769/841 上游还没给逐字轴（`words[]`），先用整句扫色；837 有逐字轴
 - 注意：`build_all.py --ids` 仍会把索引改写成只含这几首，**紧接着必须跑 `rebuild_index.py`** 恢复全量
 
+### 27. 无逐字轴的歌也渐进扫色 + 卡面跟随当前段（2026-12-13）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/ktv.js` | 新增 `hasSweepSource(ids)`（有 `words[]` 或句内有明确起止即可）与 `wordProgressAtOrLinear(line,t)`（无逐字轴时按句内时间线性推进）；`updateKaraokeSweep` 的入口判断从 `hasExactWordTiming` 改为 `hasSweepSource`，进度计算改用新函数；`v=48` → `v=49` |
+| `ktv.html` | `ktv.js?v=48` → `v=49` |
+
+**问题**：新曲 769 / 841 上游没给逐字轴（`words[]`），而扫色入口判死 `hasExactWordTiming` →
+整句一上来就全亮，没有"渐进点亮"；另外卡面高亮依赖扫色进度，进度不推进时看起来像"整段都是全员"。
+
+**现在**
+- 没有逐字轴的歌：按 `(t - line.start) / (line.end - line.start)` 线性推进扫色，单行用 mask、多行用 clip-path（沿用原逻辑）
+- 卡面继续按当前所在分段切换（合唱段全员亮、独唱段只亮一个人）
+
+实测：841 第 0 句 mask 随播放 29% → 45% → 66%；769 第 0 句 clip-path 35.7% → 76.7% → 换行 20.3%；
+841 的 106.5s（司独唱）只有司亮、114s（笑梦独唱）只有笑梦亮。
+
 ## 还没做的
 
 - ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）

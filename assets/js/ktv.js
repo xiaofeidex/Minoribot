@@ -973,6 +973,25 @@
     return Math.abs(w0.start - (head.start || 0)) <= 1.2;
   }
 
+  /* 没有逐字轴（words[]）的歌：只要这一句有明确起止，就按句内时间线性推进扫色，
+     保证「渐进点亮」效果不丢（否则整句一下子全亮） */
+  function hasSweepSource(ids) {
+    if (!ids || ids.length !== 1) return false;
+    var head = state.lines[ids[0]];
+    if (!head) return false;
+    if (hasExactWordTiming(ids)) return true;
+    return (head.end || 0) > (head.start || 0) + 0.4;
+  }
+
+  function wordProgressAtOrLinear(line, t) {
+    if (hasExactWordTiming([state.currentIds[0]])) return wordProgressAt(line, t);
+    var s = line.start || 0;
+    var e = line.end || (s + 3);
+    if (t <= s) return 0;
+    if (t >= e) return 1;
+    return (t - s) / Math.max(0.3, e - s);
+  }
+
   /* 按字符视觉宽度估算前缀占比（ASCII/空格 0.56/0.42，全角假名/汉字 1.0），避免中英混排跳变 */
   function charVisualRatio(text, charIdx) {
     if (!text) return 0;
@@ -1128,13 +1147,13 @@
   function updateKaraokeSweep(t, immediate) {
     if (!el.overlay) return;
     var fillEl = el.overlay.querySelector(".ktv__row.is-current .ktv__text--fill");
-    if (!fillEl || !hasExactWordTiming(state.currentIds)) return;
+    if (!fillEl || !hasSweepSource(state.currentIds)) return;
 
     var lineId = state.currentIds[0];
     var head = state.lines[lineId];
     var evalT = state.playing ? (t + VISUAL_LEAD) : t;
     /* 暂停且停在句首预览时显示完整清晰高亮，播放后按精确逐字时间戳丝滑缓冲扫色 */
-    var rawP = (!state.playing && t <= (head.start || 0) + 0.05) ? 1 : wordProgressAt(head, evalT);
+    var rawP = (!state.playing && t <= (head.start || 0) + 0.05) ? 1 : wordProgressAtOrLinear(head, evalT);
 
     var now = performance.now();
     if (immediate || !state.playing || state.sweepLineId !== lineId || typeof state.sweepVisualP !== "number") {
