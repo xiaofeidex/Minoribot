@@ -408,6 +408,27 @@
 
 - 三首暂时都进不了 KTV；769 只差时间轴，等上游补 `game.lrc` / jp-master 歌词即可构建
 
+### 26. 三首新曲歌词装载完成（2026-12-13）
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv/{769,837,841}.json` | 新生成：769《PERFECT GREEN。》12 行、837《ミューテーション》11 行（带逐字轴）、841《ダンサーインザバニー》33 行 |
+| `assets/data/ktv-index.json` | `pendingLyrics` 清零；741 首里 727 首有歌词（14 首纯音乐除外）；补跑 `fetch_bpm.py` → 741/741 首都有官方 BPM |
+| `changelog.html` | 新增 **v2.2 / 2026-12-13** 条目；v2.1 降级为普通条目 |
+
+**流程**（以后再遇到新歌就这么做）：
+
+```powershell
+python docs\ktv-kit\scripts\build_all.py --site C:\huahua --ids 769,837,841   # 拉 jp-master 歌词
+python docs\ktv-kit\scripts\retime_from_lrc.py --site C:\huahua --ids ...     # 用 game.lrc 校正时间轴
+python docs\ktv-kit\scripts\rebuild_index.py --site C:\huahua                 # 重建索引（会自动数句数）
+python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua                     # 官方 BPM
+```
+
+- 769：VBS 四人 + 鏡音リン；841：WxS 四人 + KAITO；837：初音单人
+- 769/841 上游还没给逐字轴（`words[]`），先用整句扫色；837 有逐字轴
+- 注意：`build_all.py --ids` 仍会把索引改写成只含这几首，**紧接着必须跑 `rebuild_index.py`** 恢复全量
+
 ## 还没做的
 
 - ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）
