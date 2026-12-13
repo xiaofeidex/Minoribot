@@ -1177,10 +1177,19 @@
     var p = Math.max(0, Math.min(1, state.sweepVisualP));
     var rows = state.sweepRows || 1;
 
-    /* 卡面跟随「此刻正在唱的那一段」：主句唱完切到括号副歌时，卡面才整排亮起 */
+    /* 卡面跟随「此刻正在唱的那一段」：
+       播放中按扫色进度切段；暂停预览（整句一次显示完）时把这一句所有演唱者都点亮 */
     var curLine = state.currentIds && state.currentIds.length ? state.lines[state.currentIds[0]] : null;
     if (curLine && lineHasMixedSegments(curLine)) {
-      applyActiveCasters(segmentPidsAt(curLine, p));
+      if (state.playing) {
+        applyActiveCasters(segmentPidsAt(curLine, p));
+      } else {
+        var allPids = [];
+        (curLine.segments || []).forEach(function (seg) {
+          (seg.performerIds || []).forEach(function (pid) { allPids.push(pid); });
+        });
+        applyActiveCasters(allPids);
+      }
     }
 
     if (rows <= 1) {
