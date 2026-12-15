@@ -142,8 +142,8 @@
     { id: "display", no: "05", name: "效果展示", en: "DISPLAY",   href: "display.html",  sub: "05 / 效果预览",     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>' },
     { id: "help",    no: "06", name: "使用帮助", en: "HELP",      href: "help.html",     sub: "06 / 使用文档",     icon: ICONS.book }
   ];
-  var DESKTOP_ANGLES = [-52, -90, -128, 52, 90, 128];
-  var POLAR_ANGLES = [-32, 0, 32, -148, 180, 148];
+  var DESKTOP_ANGLES = [-50, -90, -130, 50, 90, 130];
+  var POLAR_ANGLES = [-37, 0, 37, -143, 180, 143];
 
   function polar(deg, r) {
     var rad = (deg * Math.PI) / 180;
@@ -212,7 +212,7 @@
   }
 
   function bladeHTML(a, i) {
-    var half = 17.0, inner = 508, outer = 772, mid = 640;
+    var half = 16.0, inner = 386, outer = 636, mid = 511;
     var R = Math.PI / 180;
     function pt(r, ang) {
       var rad = ang * R;
@@ -374,8 +374,8 @@
       wedges.forEach(function (w, i) {
         var a = angles[i];
         var rad = (a * Math.PI) / 180;
-        w.style.setProperty("--ax", (Math.sin(rad) * 0.64).toFixed(4));
-        w.style.setProperty("--ay", (-Math.cos(rad) * 0.64).toFixed(4));
+        w.style.setProperty("--ax", (Math.sin(rad) * 0.511).toFixed(4));
+        w.style.setProperty("--ay", (-Math.cos(rad) * 0.511).toFixed(4));
         w.style.setProperty("--ox", Math.sin(rad).toFixed(4));
         w.style.setProperty("--oy", (-Math.cos(rad)).toFixed(4));
         w.style.setProperty("--in-x", (-Math.sin(rad) * 0.14).toFixed(4));
