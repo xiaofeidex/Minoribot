@@ -143,7 +143,7 @@
     { id: "help",    no: "06", name: "使用帮助", en: "HELP",      href: "help.html",     sub: "06 / 使用文档",     icon: ICONS.book }
   ];
   var DESKTOP_ANGLES = [-50, -90, -130, 50, 90, 130];
-  var POLAR_ANGLES = [-37, 0, 37, -143, 180, 143];
+  var POLAR_ANGLES = [-42, 0, 42, -138, 180, 138];
 
   function polar(deg, r) {
     var rad = (deg * Math.PI) / 180;
@@ -212,7 +212,7 @@
   }
 
   function bladeHTML(a, i) {
-    var half = 16.0, inner = 386, outer = 636, mid = 511;
+    var half = 18.5, inner = 360, outer = 650, mid = 505;
     var R = Math.PI / 180;
     function pt(r, ang) {
       var rad = ang * R;
@@ -374,8 +374,8 @@
       wedges.forEach(function (w, i) {
         var a = angles[i];
         var rad = (a * Math.PI) / 180;
-        w.style.setProperty("--ax", (Math.sin(rad) * 0.511).toFixed(4));
-        w.style.setProperty("--ay", (-Math.cos(rad) * 0.511).toFixed(4));
+        w.style.setProperty("--ax", (Math.sin(rad) * 0.505).toFixed(4));
+        w.style.setProperty("--ay", (-Math.cos(rad) * 0.505).toFixed(4));
         w.style.setProperty("--ox", Math.sin(rad).toFixed(4));
         w.style.setProperty("--oy", (-Math.cos(rad)).toFixed(4));
         w.style.setProperty("--in-x", (-Math.sin(rad) * 0.14).toFixed(4));

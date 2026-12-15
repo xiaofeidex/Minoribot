@@ -82,7 +82,7 @@
 /* 弧形扇区按钮（环绕圆盘，YHMX 同款） */
 .nd-wedge{
   position:absolute;left:calc(50% + var(--ax,0) * 100%);top:calc(50% + var(--ay,0) * 100%);
-  width:30%;height:22%;margin:0;padding:0;border:0;background:transparent;cursor:pointer;color:var(--nd-ink);
+  width:34%;height:26%;margin:0;padding:0;border:0;background:transparent;cursor:pointer;color:var(--nd-ink);
   transform:translate(-50%,-50%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.45vw,5px);
   translate:0 0;scale:1;
@@ -110,7 +110,7 @@
 
 .nd-wedge .nd-ico{display:grid;place-items:center;pointer-events:none;position:relative;z-index:1}
 .nd-wedge .nd-ico svg{width:clamp(17px,2vw,26px);height:clamp(17px,2vw,26px);transition:transform .28s cubic-bezier(.2,.9,.25,1.1)}
-.nd-wedge b{font:800 clamp(11px,1.35vw,17px)/1.1 var(--zh);letter-spacing:.02em;white-space:nowrap;pointer-events:none;position:relative;z-index:1}
+.nd-wedge b{font:800 clamp(12px,1.5vw,18px)/1.1 var(--zh);letter-spacing:.02em;white-space:nowrap;pointer-events:none;position:relative;z-index:1}
 .nd-wedge small{font:600 clamp(6px,.68vw,8.5px)/1 var(--mono);letter-spacing:.12em;opacity:.6;white-space:nowrap;pointer-events:none;position:relative;z-index:1}
 .nd-wedge.is-on small{opacity:.75}
 .nd-wedge:hover .nd-ico svg{transform:rotate(-8deg) scale(1.06)}
@@ -124,7 +124,7 @@
 
 /* 指针 */
 .nd-pointer{position:absolute;left:50%;top:50%;width:clamp(18px,3vmin,28px);height:clamp(18px,3vmin,28px);z-index:5;pointer-events:none;color:var(--accent);
-  transform:translate(-50%,-50%) rotate(var(--pa,0deg)) translateY(calc(var(--size) * -0.405)) rotate(-90deg);
+  transform:translate(-50%,-50%) rotate(var(--pa,0deg)) translateY(calc(var(--size) * -0.372)) rotate(-90deg);
   filter:drop-shadow(0 2px 6px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,122,92,.5))}
 .nd-pointer svg{width:100%;height:100%}
 
@@ -148,7 +148,7 @@
   .nd-title small{font-size:8px}
   .nd-close{width:32px;height:32px}
   .nd-theme{width:50px;height:27px}
-  .nd-wedge{width:33%;height:24%;gap:3px}
+  .nd-wedge{width:37%;height:28%;gap:3px}
   .nd-wedge b{font-size:12px}
   .nd-wedge small{font-size:5.5px;letter-spacing:.05em}
   .nd-wedge .nd-ico svg{width:17px;height:17px}
