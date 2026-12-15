@@ -2159,3 +2159,246 @@ body.hh-enter .site-footer {
 [data-theme="dark"] .footer-brand p {
   color: var(--ink-2) !important;
 }
+
+
+/* ==========================================================================
+   YHMX 深化层（2026-12-15）
+   流体字号阶梯 / 切角语言 / 网点渐隐 / 对版十字 / 等宽数字 / 键值表
+   动效部分见 theme-motion.css 与 assets/js/motion.js
+   ========================================================================== */
+
+:root {
+  --edge: clamp(20px, 3.6vw, 90px);
+  --top: clamp(24px, 5.6vh, 84px);
+  --bottom: clamp(24px, 6.2vh, 96px);
+  --pad: clamp(40px, 5.4vw, 128px);
+
+  --fs-display: clamp(40px, 5.6vw, 104px);
+  --fs-h1: clamp(30px, 3.45vw, 68px);
+  --fs-h2: clamp(23px, 2.4vw, 42px);
+  --fs-h3: clamp(18px, 1.56vw, 27px);
+  --fs-lead: clamp(15px, 1.12vw, 20px);
+  --fs-body: clamp(14px, 1.02vw, 17px);
+  --fs-kicker: clamp(10.5px, 0.86vw, 14px);
+  --fs-mono: clamp(10px, 0.78vw, 12.5px);
+
+  --track-tight: -0.045em;
+  --track-wide: 0.17em;
+  --cut: 8px;
+}
+
+/* ---------- 排版：流体字号阶梯 ---------- */
+body {
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.section-head h2 {
+  font-size: var(--fs-h1) !important;
+  line-height: 1.12 !important;
+  letter-spacing: var(--track-tight) !important;
+}
+.section-head .kicker {
+  font-size: var(--fs-kicker) !important;
+  font-weight: 670 !important;
+  letter-spacing: var(--track-wide) !important;
+  font-stretch: 112%;
+}
+.section-head p {
+  font-size: var(--fs-lead) !important;
+  line-height: 1.86 !important;
+  max-width: 36em;
+}
+.page-hero h1 {
+  font-size: var(--fs-h1) !important;
+  line-height: 1.1 !important;
+  letter-spacing: var(--track-tight) !important;
+}
+.page-hero p {
+  font-size: var(--fs-lead) !important;
+  line-height: 1.86 !important;
+}
+.hero__lead {
+  font-size: var(--fs-lead) !important;
+  line-height: 1.86 !important;
+  max-width: 30em !important;
+}
+.hero__quote {
+  font-size: var(--fs-body) !important;
+}
+.bot-card h3,
+.feature-card h3,
+.game-card h3 {
+  font-size: var(--fs-h3) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* 等宽数字：编号 / 时间 / 计数不抖动 */
+.tl-date,
+.crumbs,
+.hh-clock,
+.bot-card__tag,
+.eyebrow,
+.cmd,
+.tl-tag,
+.meta-chip,
+.panel__cap {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 网点背景：单侧渐隐（用一层底色渐变盖住网点，替代 mask） ---------- */
+body {
+  background-image:
+    linear-gradient(115deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 36%, transparent 68%),
+    radial-gradient(rgba(23, 24, 27, 0.13) 0.9px, transparent 1.05px) !important;
+  background-size: auto, 7px 7px !important;
+  background-attachment: fixed, fixed !important;
+}
+[data-theme="dark"] body {
+  background-image:
+    linear-gradient(115deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 36%, transparent 68%),
+    radial-gradient(rgba(255, 255, 255, 0.11) 0.9px, transparent 1.05px) !important;
+}
+
+/* ---------- 切角语言：右下冲压角代替圆角 ---------- */
+.btn--primary,
+.btn--ghost,
+.bot-card__tag,
+.step__num,
+.profile__badge,
+.tl-tag,
+.cmd,
+.eyebrow__dot {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+/* clip-path 会裁掉 outline，焦点态改用内描边 */
+.btn--primary:focus-visible,
+.btn--ghost:focus-visible,
+.cmd:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px #017e9b;
+}
+
+/* ---------- 对版十字：标题右上角的套准标记 ---------- */
+.section-head h2,
+.page-hero h1 {
+  position: relative;
+}
+.section-head h2::after,
+.page-hero h1::after {
+  content: "";
+  position: absolute;
+  right: -13px;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  opacity: 0.4;
+  pointer-events: none;
+  clip-path: polygon(4px 0, 5px 0, 5px 4px, 100% 4px, 100% 5px, 5px 5px, 5px 100%, 4px 100%, 4px 5px, 0 5px, 0 4px, 4px 4px);
+}
+
+/* ---------- 更新日志：note-row 阅读列 ---------- */
+.page-changelog .tl-date {
+  font-size: var(--fs-mono) !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+}
+.page-changelog .tl-tag {
+  margin-left: 8px;
+  padding: 3px 8px !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #17181b !important;
+  font-size: var(--fs-mono) !important;
+  font-weight: 700 !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+}
+.page-changelog .tl-item h3 {
+  font-size: var(--fs-h2) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.035em !important;
+  margin: 8px 0 10px !important;
+}
+.page-changelog .tl-item ul li {
+  font-size: var(--fs-body);
+  line-height: 1.78;
+}
+.page-changelog .tl-item .card {
+  position: relative;
+  padding: 20px 22px 22px !important;
+}
+.page-changelog .tl-item .card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+/* ---------- 帮助页：指令 → 说明 键值表 ---------- */
+.page-help .cmd-row {
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 4px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.page-help .cmd-row:hover {
+  background: color-mix(in srgb, var(--accent) 7%, transparent) !important;
+  border-color: var(--line) !important;
+}
+.page-help .cmd {
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 10px !important;
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
+  color: var(--paper) !important;
+  font-size: var(--fs-mono) !important;
+}
+.page-help .cmd:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #17181b !important;
+}
+.page-help .cmd-desc {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+@media (max-width: 640px) {
+  .page-help .cmd-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* ---------- 展示页：面板右上角折角标记 ---------- */
+.page-display .panel {
+  position: relative;
+}
+.page-display .panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+.page-display .panel__bar span {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.08em;
+}

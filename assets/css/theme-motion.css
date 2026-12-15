@@ -1,0 +1,276 @@
+/* ==========================================================================
+   花花Bot · 动效层（移植 YHMX 的动效手法）
+   加载顺序：main.css → ktv.css → theme.css → nav-dial.css → theme-motion.css
+
+   手法清单
+   1. 入场闸门   .hh-gate      斜切色带把新页面「放出来」，与出场幕布 .hh-curtain 首尾相接
+   2. 标题擦出   JS WAAPI      clip-path inset 从右向左擦出 + 轻微位移落位
+   3. 错峰入场   .reveal       按兄弟顺序递增 --d，settle 缓动落位
+   4. 仪器循环   纯 CSS        游标环自转 / 扫描线 / 心跳点，13–42s 线性循环
+   5. 指针视差   --mx / --my   只写少数节点，CSS 消费
+   6. 阅读进度   .hh-progress  弹簧驱动，游标随速度倾斜
+   7. 扫光       .btn--primary  hover 时一道高光斜向划过
+   降级：prefers-reduced-motion 与 html[data-motion="off"] 双保险
+   ========================================================================== */
+
+:root {
+  --ease: cubic-bezier(0.18, 0.78, 0.21, 1);          /* 主缓动：快进慢出 */
+  --ease-acc: cubic-bezier(0.69, 0.02, 0.17, 1);      /* 加速：闸门推进 */
+  --ease-settle: cubic-bezier(0.18, 0.76, 0.19, 1.1); /* 落位：面板入场 */
+  --ease-snap: cubic-bezier(0.19, 0.95, 0.2, 1.22);   /* 回弹：标记 / 按钮 */
+  --ease-glide: cubic-bezier(0.16, 0.92, 0.22, 1);    /* 滑入：标题擦出 */
+  --t-press: 60ms;
+  --t-color: 170ms;
+  --t-move: 230ms;
+  --t-wipe: 395ms;
+  --t-gate: 520ms;
+}
+
+/* ---------- 1. 入场闸门 ---------- */
+.hh-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  pointer-events: none;
+  background: var(--ink);
+  will-change: clip-path;
+}
+.hh-gate__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14vw;
+  min-width: 96px;
+  background: repeating-linear-gradient(115deg, var(--accent) 0 14px, transparent 14px 22px);
+  opacity: 0.92;
+  transform: translateX(100vw);
+  will-change: transform;
+}
+.hh-gate__mark {
+  position: absolute;
+  left: var(--edge, 5vw);
+  bottom: var(--bottom, 6vh);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: var(--paper);
+  opacity: 0.55;
+  text-transform: uppercase;
+}
+.hh-gate__mark::before {
+  content: "";
+  width: 26px;
+  height: 8px;
+  background: repeating-linear-gradient(115deg, var(--accent) 0 3px, transparent 3px 5.5px);
+}
+
+/* ---------- 3. 错峰入场（覆盖 main.css 的 .reveal） ---------- */
+.reveal {
+  opacity: 0;
+  transform: none;
+  translate: 0 18px;
+}
+.reveal.is-in {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.42s var(--ease),
+    translate 0.56s var(--ease-settle);
+  transition-delay: var(--d, 0ms);
+}
+.no-js .reveal {
+  opacity: 1;
+  translate: none;
+}
+
+/* ---------- 4. 仪器循环（纯 CSS，零 JS） ---------- */
+@keyframes hhSpin {
+  to { rotate: 360deg; }
+}
+@keyframes hhSpinReverse {
+  to { rotate: -360deg; }
+}
+@keyframes hhScan {
+  from { left: 12%; }
+  to { left: 88%; }
+}
+@keyframes hhBeat {
+  0%, 70%, 100% { scale: 0.88; }
+  80% { scale: 1.03; }
+  87% { scale: 0.86; }
+  93% { scale: 1.02; }
+}
+@keyframes hhFlow {
+  to { stroke-dashoffset: -240; }
+}
+
+/* 首页舞台：游标环 + 扫描线 */
+.hero__glow::after {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 76%, rgba(255, 255, 255, 0.62) 88%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 61%, #000 62%, #000 70%, transparent 71%);
+  mask-image: radial-gradient(circle, transparent 61%, #000 62%, #000 70%, transparent 71%);
+  animation: hhSpin 26s linear infinite;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.hero__art::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  width: 2px;
+  background: var(--ink);
+  opacity: 0.32;
+  clip-path: polygon(40% 0, 100% 0, 90% 100%, 10% 100%);
+  animation: hhScan 13s ease-in-out infinite alternate;
+  z-index: 4;
+  pointer-events: none;
+}
+[data-theme="dark"] .hero__art::after {
+  background: var(--ink);
+  opacity: 0.28;
+}
+
+/* 顶栏时钟心跳点 */
+.hh-clock::before {
+  animation: hhBeat 3.8s ease-in-out infinite;
+}
+
+/* 内页头部：两级刻度尺 + 巡检游标 */
+.page-hero::after {
+  display: block !important;
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  opacity: 0.36;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px) left bottom / 100% 45% no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 50px) left bottom / 100% 100% no-repeat;
+}
+.page-hero::before {
+  display: block !important;
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 46px;
+  height: 12px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  animation: hhRuler 21s linear infinite;
+  opacity: 0.9;
+  pointer-events: none;
+}
+@keyframes hhRuler {
+  from { left: 0; }
+  to { left: calc(100% - 46px); }
+}
+
+/* ---------- 5. 指针视差（--mx / --my 由 motion.js 写入） ----------
+   用独立 translate 属性叠加，不覆盖 .hero__char 上正在跑的 floaty 动画 */
+.hero__art::before {
+  translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -10px);
+}
+.hero__glow {
+  translate: calc(var(--mx, 0) * 10px) calc(var(--my, 0) * 8px);
+}
+.hero__char {
+  translate: calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 5px);
+}
+
+/* ---------- 6. 阅读进度 ---------- */
+.hh-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  z-index: 240;
+  pointer-events: none;
+}
+.hh-progress__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}
+.hh-progress__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 12px;
+  margin-left: -4px;
+  background: var(--accent);
+  border: 1.5px solid var(--ink);
+  rotate: var(--lean, 0deg);
+  will-change: left, rotate;
+}
+.page-ktv .hh-progress,
+.page-gomoku .hh-progress,
+.page-gomoku-online .hh-progress,
+.page-flap .hh-progress,
+.page-doudizhu .hh-progress {
+  display: none;
+}
+
+/* ---------- 7. 扫光 ---------- */
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(111deg, transparent 25%, rgba(255, 255, 255, 0.36) 44%, rgba(255, 255, 255, 0.62) 48%, transparent 60%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) {
+  .btn--primary:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.56s;
+    transition-delay: 65ms;
+  }
+}
+
+/* ---------- 降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+  .hh-gate,
+  .hh-progress {
+    display: none !important;
+  }
+}
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0ms !important;
+}
+html[data-motion="off"] .hh-gate,
+html[data-motion="off"] .hh-progress {
+  display: none !important;
+}

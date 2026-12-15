@@ -497,6 +497,30 @@ python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua                     # 
 效果：相邻扇区（首页/歌曲一览、歌曲一览/摸摸豪斯、更新日志/效果展示、效果展示/使用帮助）紧贴无缝；顶部与底部仍是圆盘的两个开口（各 60° 空档），保持转盘造型。
 验证：1440×1000 / 1280×800 / 390×844 无越界、无溢出、0 报错。
 
+### 32. YHMX 风格深化：动效层 + 排版阶梯（2026-12-15）
+
+业主反馈上一版 UI（`1f4a1a9`）不够到位，要求对齐 <https://yhmx6.github.io/YHMX/> 的动效 / UI / 排版。
+参考仓库已下载到 `C:\yhmx-ref\YHMX-main`（仅作参考，不属于本站）。
+
+| 文件 | 改动 |
+|---|---|
+| `assets/css/theme-motion.css` | **新增**。动效原语：入场闸门 `.hh-gate`、错峰入场（覆盖 `.reveal`）、仪器循环（`hhSpin` / `hhScan` / `hhBeat` / `hhRuler`）、视差消费（`--mx/--my` → `translate`）、阅读进度 `.hh-progress`、主按钮扫光、`prefers-reduced-motion` + `html[data-motion=off]` 双降级 |
+| `assets/js/motion.js` | **新增**。WAAPI 包装 `animate()`（登记在播动画，`pagehide` 时 `finish()`）、解析解弹簧 `Spring` + `runner()`、入场闸门、内容落位、标题擦出（IntersectionObserver）、`--d` 错峰、指针视差、阅读进度 |
+| `assets/css/theme.css` | 追加「YHMX 深化层」：流体边距/字号 token（`--edge/--top/--bottom/--pad`、`--fs-*`）、标题负字距与 kicker 宽字距、等宽数字、网点单侧渐隐、切角语言（`--cut`）+ 内描边焦点、对版十字、更新日志阅读列、帮助页键值表、展示页折角标记 |
+| 11 个 html | `theme.css?v=5` / `nav-dial.css?v=5` / `theme.js?v=5`；新增 `theme-motion.css?v=1` 与 `motion.js?v=1`（defer） |
+| `changelog.html` | 新增 **v2.3 / 2026-12-15** 条目 |
+
+**手法来源（YHMX）**：闸门 = `chapters.js` 的斜切 clip-path + 同角度色带；标题擦出 = `clipPath: inset(-6px 104% -6px 0) → inset(-6px -4% -6px 0)`；
+弹簧 = `kinetics.js`；刻度尺/对版十字/切角 = `base.css` / `atlas.css` / `camera.css`；阅读列 = `log.css`。
+
+**没移植的**（YHMX 独有、成本过高或与文档站形态冲突）：WebGL / Three.js 画布、`dist/paper.css` 版膜构建、
+全屏不滚动的 `.screen` 架构、单页 hash 路由、WebAudio 音效、六向 3D 转盘。
+
+**降级**：`prefers-reduced-motion: reduce` 或 `localStorage["hh-motion"]="off"` → `html[data-motion=off]`，所有 animation/transition 归零、闸门与进度条隐藏。
+
+**验证**：7 个页面 0 报错 / 0 个 4xx；闸门出现后自动移除；圆盘导航、KTV 扫色、歌曲一览、指令复制均正常；
+1440 / 390 宽度无横向溢出；深色主题正常；减少动态模式下进度条隐藏、`.reveal` 直接可见。
+
 ## 还没做的
 
 - ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）
