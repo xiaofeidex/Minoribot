@@ -143,7 +143,7 @@
     { id: "help",    no: "06", name: "使用帮助", en: "HELP",      href: "help.html",     sub: "06 / 使用文档",     icon: ICONS.book }
   ];
   var DESKTOP_ANGLES = [-50, -90, -130, 50, 90, 130];
-  var POLAR_ANGLES = [-42, 0, 42, -138, 180, 138];
+  var POLAR_ANGLES = [-40, 0, 40, -140, 180, 140];
 
   function polar(deg, r) {
     var rad = (deg * Math.PI) / 180;
@@ -212,7 +212,7 @@
   }
 
   function bladeHTML(a, i) {
-    var half = 18.5, inner = 360, outer = 650, mid = 505;
+    var half = 20.0, inner = 360, outer = 650, mid = 505;
     var R = Math.PI / 180;
     function pt(r, ang) {
       var rad = ang * R;
