@@ -2402,3 +2402,282 @@ body {
   font-size: var(--fs-mono);
   letter-spacing: 0.08em;
 }
+
+
+/* ==========================================================================
+   YHMX 深化层 2（2026-12-15 第二轮）
+   图纸背景（网格 / 十字 / 裁切角标 / 等高线 / 巨型网点水印）
+   通透顶栏 · 量角器 · 章节标尺 · 更新日志检索头
+   背景与标尺由 assets/js/motion.js 注入（无 JS 时不出现，不影响阅读）
+   ========================================================================== */
+
+:root {
+  --bd-ink: rgba(23, 24, 27, 0.92);
+  --bd-line: rgba(23, 24, 27, 0.075);
+  --bd-cross: rgba(23, 24, 27, 0.26);
+  --bd-grid: 120px;
+  --bd-wm: rgba(23, 24, 27, 0.105);
+}
+[data-theme="dark"] {
+  --bd-ink: rgba(241, 240, 236, 0.92);
+  --bd-line: rgba(255, 255, 255, 0.065);
+  --bd-cross: rgba(255, 255, 255, 0.22);
+  --bd-wm: rgba(255, 255, 255, 0.085);
+}
+
+/* body 建立层叠上下文，背景层才能用 z-index:-1 落在底色之上、内容之下 */
+body {
+  isolation: isolate;
+}
+
+.hh-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 网格线 */
+.hh-bd__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--bd-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bd-line) 1px, transparent 1px);
+  background-size: 100% var(--bd-grid), var(--bd-grid) 100%;
+}
+
+/* 网格交点上的对版十字 */
+.hh-bd__cross {
+  position: absolute;
+  inset: 0;
+  /* 用 SVG 平铺画十字：纯 CSS 渐变只能铺满整个 tile，会把整层涂成实色 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 53.5v13M53.5 60h13' stroke='%2317181b' stroke-opacity='.24' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: var(--bd-grid) var(--bd-grid);
+  background-repeat: repeat;
+}
+[data-theme="dark"] .hh-bd__cross {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 53.5v13M53.5 60h13' stroke='%23f1f0ec' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* 四角裁切标记 */
+.hh-bd__mark {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--bd-cross);
+  opacity: 0.9;
+}
+.hh-bd__mark--tl { top: var(--edge); left: var(--edge); border-top-width: 1.5px; border-left-width: 1.5px; }
+.hh-bd__mark--tr { top: var(--edge); right: var(--edge); border-top-width: 1.5px; border-right-width: 1.5px; }
+.hh-bd__mark--bl { bottom: var(--edge); left: var(--edge); border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.hh-bd__mark--br { bottom: var(--edge); right: var(--edge); border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+/* 等高线（仅首页） */
+.hh-bd__contour {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  color: var(--bd-cross);
+  opacity: 0.32;
+}
+
+/* 巨型网点水印：纵向渐变 × 网点双层遮罩 + 斜体套印 */
+.hh-bd__wm {
+  position: absolute;
+  right: -2%;
+  bottom: 5%;
+  font: 900 clamp(110px, 18vw, 280px) / 0.8 var(--font-display);
+  font-stretch: 120%;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--bd-wm);
+  transform: skewX(-6deg);
+  -webkit-mask-image:
+    linear-gradient(0deg, transparent 6%, #000 58%),
+    radial-gradient(#000 1.1px, transparent 1.35px);
+  mask-image:
+    linear-gradient(0deg, transparent 6%, #000 58%),
+    radial-gradient(#000 1.1px, transparent 1.35px);
+  -webkit-mask-size: 100% 100%, 5px 5px;
+  mask-size: 100% 100%, 5px 5px;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  user-select: none;
+}
+
+/* ---------- 通透顶栏：滚动后才出现发丝线 ---------- */
+.site-header {
+  background: transparent !important;
+  border-bottom: 1px solid transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease) !important;
+}
+.site-header.is-stuck {
+  background: color-mix(in srgb, var(--bg) 90%, transparent) !important;
+  border-bottom-color: var(--line) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+/* ---------- 首页：量角器 ---------- */
+.hh-protract {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+.hh-protract__ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--ink) 0 1px, transparent 1px 5deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 70%, #000 71%, #000 74.5%, transparent 75.5%);
+  mask-image: radial-gradient(circle, transparent 70%, #000 71%, #000 74.5%, transparent 75.5%);
+  opacity: 0.32;
+  animation: hhSpin 240s linear infinite;
+}
+.hh-protract span {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+}
+.hh-protract span b {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  width: 30px;
+  margin-left: -15px;
+  text-align: center;
+  font: 600 9px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  opacity: 0.5;
+  transform: rotate(calc(var(--a) * -1));
+}
+
+/* ---------- 首页：章节标尺（YHMX 站点尺） ---------- */
+.hh-dock {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 24px);
+  padding: 10px var(--edge, 4vw) 12px;
+  border-top: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+.hh-dock__label {
+  flex: none;
+  font: 600 9px/1 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.hh-dock__rail {
+  position: relative;
+  flex: 1;
+  height: 40px;
+  min-width: 0;
+}
+.hh-dock__rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 12px;
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px) left top / 100% 45% no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 50px) left top / 100% 100% no-repeat;
+  opacity: 0.34;
+}
+.hh-dock__stop {
+  position: absolute;
+  left: calc(var(--p) * 1%);
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hh-dock__stop i {
+  width: 9px;
+  height: 9px;
+  margin-top: 9px;
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  rotate: 45deg;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), scale 0.24s var(--ease-snap);
+}
+.hh-dock__stop b {
+  font: 700 9px/1 var(--font-mono);
+  color: var(--muted);
+}
+.hh-dock__stop span {
+  font: 600 11px/1 var(--font-zh);
+}
+.hh-dock__stop:hover i { scale: 1.25; }
+.hh-dock__stop.is-on i { background: var(--accent); border-color: var(--accent); }
+.hh-dock__stop.is-on b { color: var(--accent-deep); }
+@media (max-width: 720px) {
+  .hh-dock__stop span { display: none; }
+}
+
+/* ---------- 更新日志：检索头（YHMX feed-head） ---------- */
+.hh-feedhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 53px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+.hh-feedhead h2 {
+  margin: 0;
+  font: 810 clamp(19px, 1.56vw, 27px) / 1 var(--font-zh);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.hh-feedhead small {
+  margin-left: 8px;
+  font: 520 11px/1 var(--font-mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.hh-find {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hh-find input {
+  height: 38px;
+  min-width: 220px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 14px/1 var(--font-zh);
+}
+.hh-find input:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.hh-feedzero {
+  padding: 33px 0 18px;
+  color: var(--muted);
+  font: 520 15px/1.65 var(--font-zh);
+}
+@media (max-width: 640px) {
+  .hh-feedhead { flex-wrap: wrap; }
+  .hh-find { margin-left: 0; width: 100%; }
+  .hh-find input { flex: 1; min-width: 0; }
+}

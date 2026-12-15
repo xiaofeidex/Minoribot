@@ -521,6 +521,23 @@ python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua                     # 
 **验证**：7 个页面 0 报错 / 0 个 4xx；闸门出现后自动移除；圆盘导航、KTV 扫色、歌曲一览、指令复制均正常；
 1440 / 390 宽度无横向溢出；深色主题正常；减少动态模式下进度条隐藏、`.reveal` 直接可见。
 
+### 33. YHMX 风格深化 2：图纸背景 / 量角器 / 章节标尺 / 日志检索（2026-12-15 第二轮）
+
+业主打开图片后对照 YHMX 截图提出继续优化。参考仓库仍在 `C:\yhmx-ref\YHMX-main`。
+
+| 文件 | 改动 |
+|---|---|
+| `assets/css/theme.css` | 追加「YHMX 深化层 2」：`body{isolation:isolate}`、`.hh-backdrop`（网格 / 十字 / 四角裁切标记 / 等高线 / 巨型网点水印）、通透顶栏（滚动后才出毛发丝线）、`.hh-protract` 量角器、`.hh-dock` 章节标尺、`.hh-feedhead` 日志检索头 |
+| `assets/js/motion.js` | 新增 `initBackdrop()`（按 `body.page-*` 注入对应水印字）、`initProtract()`（12 个角度读数）、`initDock()`（从 `main section[id]` 生成站点并做滚动高亮）、`initFeedHead()`（更新日志条数 + 实时筛选 + 空态） |
+| 11 个 html | `theme.css?v=7`、`motion.js?v=2` |
+| `changelog.html` | 新增 **v2.4 / 2026-12-15** 条目 |
+
+**踩坑**：`.hh-bd__cross` 最初用两层 `linear-gradient` + `background-size:1px 13px` 平铺画十字，
+结果每个 tile 只有 1px 宽、横向无缝重复 → **整层被涂成实色**（整页变灰）。改用 SVG data URI 平铺后正常。
+
+**验证**：6 个页面 0 报错；背景层 / 水印 / 4 个角标 / 12 个角度读数 / 5 个章节站点 / 日志检索（筛 "741" → 2 条，筛不到 → 空态）均正常；
+1440 与 390 宽度无横向溢出；深色主题正常。
+
 ## 还没做的
 
 - ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）

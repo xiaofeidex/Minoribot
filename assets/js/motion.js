@@ -272,8 +272,157 @@
     }
   }
 
+
+  /* ---------- 7. 图纸背景层（网格 / 十字 / 裁切角标 / 等高线 / 巨型水印） ---------- */
+  var WATERMARK = {
+    "page-index": "HOME",
+    "page-songs": "SONGS",
+    "page-ktv": "KTV",
+    "page-games": "GAMES",
+    "page-gomoku": "GOMOKU",
+    "page-gomoku-online": "GOMOKU",
+    "page-flap": "FLAP",
+    "page-doudizhu": "DOUDIZHU",
+    "page-display": "DISPLAY",
+    "page-help": "HELP",
+    "page-changelog": "LOG"
+  };
+
+  function initBackdrop() {
+    if (!doc.body || doc.querySelector(".hh-backdrop")) return;
+    var cls = doc.body.className || "";
+    var word = "";
+    for (var key in WATERMARK) {
+      if (cls.indexOf(key) !== -1) { word = WATERMARK[key]; break; }
+    }
+    var isHome = cls.indexOf("page-index") !== -1;
+    var contour = isHome
+      ? '<svg class="hh-bd__contour" viewBox="0 0 1700 900" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">' +
+        '<path d="M-60 300C120 120 380 90 620 210S1080 420 1320 280 1560 120 1700 260"/>' +
+        '<path d="M-40 420C160 260 420 250 660 350S1100 540 1340 420 1580 280 1720 400"/>' +
+        '<path d="M-20 540C200 420 460 430 700 500S1120 660 1360 560 1600 440 1740 540"/>' +
+        "</svg>"
+      : "";
+
+    var el = doc.createElement("div");
+    el.className = "hh-backdrop";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML =
+      '<div class="hh-bd__grid"></div>' +
+      '<div class="hh-bd__cross"></div>' +
+      '<i class="hh-bd__mark hh-bd__mark--tl"></i>' +
+      '<i class="hh-bd__mark hh-bd__mark--tr"></i>' +
+      '<i class="hh-bd__mark hh-bd__mark--bl"></i>' +
+      '<i class="hh-bd__mark hh-bd__mark--br"></i>' +
+      contour +
+      (word ? '<div class="hh-bd__wm">' + word + "</div>" : "");
+    doc.body.insertBefore(el, doc.body.firstChild);
+  }
+
+  /* ---------- 8. 首页量角器 ---------- */
+  function initProtract() {
+    var art = doc.querySelector(".hero__art");
+    if (!art || art.querySelector(".hh-protract")) return;
+    var labels = "";
+    for (var i = 0; i < 12; i++) {
+      labels += '<span style="--a:' + i * 30 + 'deg"><b>' + (i === 0 ? "0" : String(i * 30)) + "</b></span>";
+    }
+    var el = doc.createElement("div");
+    el.className = "hh-protract";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<i class="hh-protract__ticks"></i>' + labels;
+    art.appendChild(el);
+  }
+
+  /* ---------- 9. 首页章节标尺 ---------- */
+  function initDock() {
+    var hero = doc.querySelector(".hero");
+    if (!hero || doc.querySelector(".hh-dock")) return;
+    var sections = Array.prototype.slice
+      .call(doc.querySelectorAll("main section[id]"))
+      .filter(function (sec) {
+        if (sec.id === "chat-panel") return false;
+        var h = sec.querySelector("h2");
+        return !!h;
+      });
+    if (sections.length < 2) return;
+
+    var stops = sections
+      .map(function (sec, i) {
+        var h = sec.querySelector("h2");
+        var label = (h.textContent || "").split(/[，,]/)[0].trim().slice(0, 8);
+        var pos = (i / (sections.length - 1)) * 100;
+        return (
+          '<a class="hh-dock__stop" href="#' + sec.id + '" style="--p:' + pos.toFixed(2) + '">' +
+          "<i></i><b>" + String(i + 1).padStart(2, "0") + "</b><span>" + label + "</span></a>"
+        );
+      })
+      .join("");
+
+    var nav = doc.createElement("nav");
+    nav.className = "hh-dock";
+    nav.setAttribute("aria-label", "页面章节");
+    nav.innerHTML =
+      '<span class="hh-dock__label">SECTIONS</span>' +
+      '<div class="hh-dock__rail">' + stops + "</div>";
+    hero.parentNode.insertBefore(nav, hero.nextSibling);
+
+    var links = Array.prototype.slice.call(nav.querySelectorAll(".hh-dock__stop"));
+    var mark = function () {
+      var mid = window.innerHeight * 0.38;
+      var current = 0;
+      sections.forEach(function (sec, i) {
+        var r = sec.getBoundingClientRect();
+        if (r.top <= mid) current = i;
+      });
+      links.forEach(function (a, i) { a.classList.toggle("is-on", i === current); });
+    };
+    window.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("resize", mark);
+    mark();
+  }
+
+  /* ---------- 10. 更新日志检索头 ---------- */
+  function initFeedHead() {
+    var timeline = doc.querySelector(".page-changelog .timeline");
+    if (!timeline || doc.querySelector(".hh-feedhead")) return;
+    var items = Array.prototype.slice.call(timeline.querySelectorAll(".tl-item"));
+    if (!items.length) return;
+
+    var head = doc.createElement("div");
+    head.className = "hh-feedhead";
+    head.innerHTML =
+      "<h2>更新记录<small>" + String(items.length).padStart(2, "0") + "</small></h2>" +
+      '<label class="hh-find"><input type="search" placeholder="搜索内容或版本号" aria-label="搜索更新日志" autocomplete="off"></label>';
+    timeline.parentNode.insertBefore(head, timeline);
+
+    var count = head.querySelector("small");
+    var input = head.querySelector("input");
+    var zero = doc.createElement("p");
+    zero.className = "hh-feedzero";
+    zero.hidden = true;
+    zero.textContent = "没有匹配的记录。";
+    timeline.parentNode.insertBefore(zero, timeline.nextSibling);
+
+    input.addEventListener("input", function () {
+      var q = (input.value || "").trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (it) {
+        var hit = !q || (it.textContent || "").toLowerCase().indexOf(q) !== -1;
+        it.hidden = !hit;
+        if (hit) shown++;
+      });
+      count.textContent = String(shown).padStart(2, "0");
+      zero.hidden = shown !== 0;
+    });
+  }
+
   /* ---------- 启动 ---------- */
   function init() {
+    initBackdrop();
+    initProtract();
+    initDock();
+    initFeedHead();
     initStagger();
     initTitles();
     initParallax();
