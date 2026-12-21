@@ -1,0 +1,60 @@
+/* ==========================================================================
+   世界跳跳（hop.html）：站点外壳 + 游戏容器
+   游戏本体在 sekai-hop/ 里，用 iframe 引入；这里只管外框与说明。
+   ========================================================================== */
+
+.page-hop .hop {
+  display: grid;
+  gap: 14px;
+}
+
+.page-hop .hop__frame {
+  position: relative;
+  border: 1px solid var(--ink);
+  background: var(--surface-2);
+  box-shadow: 5px 5px 0 rgba(23, 24, 27, 0.14);
+  overflow: hidden;
+}
+
+.page-hop .hop__iframe {
+  display: block;
+  width: 100%;
+  height: clamp(560px, calc(100dvh - 120px), 920px);
+  border: 0;
+  background: var(--surface-2);
+}
+
+.page-hop .hop__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.page-hop .hop__hint {
+  font: 600 10px/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.page-hop .hop__note {
+  margin: 0;
+}
+
+.page-hop .hop__note code {
+  font-size: 0.86em;
+}
+
+@media (max-width: 860px) {
+  .page-hop .hop__iframe {
+    height: max(72dvh, 520px);
+  }
+  .page-hop .hop__frame {
+    box-shadow: 3px 3px 0 rgba(23, 24, 27, 0.14);
+  }
+  /* 游戏里的「开始跳跃」和选角器都在画面底部，窄屏下让开右下角的悬浮按钮与播放器 */
+  .page-hop .chat,
+  .page-hop .player {
+    display: none;
+  }
+}

@@ -1,4 +1,4 @@
-# 任务：为 MinoriBot 网站复刻「SEKAI Hop · 世界跳跳」小游戏（个人自用）
+# 任务：为 MinoriBot 网站复刻「SEKAI Hop · 世界跳跳」小游戏
 
 > 把整段发给执行 Agent。仓库：https://github.com/xiaofeidex/Minoribot（镜像：https://git.backcits.com/qizuiQIZ/MinoriBot ）。
 

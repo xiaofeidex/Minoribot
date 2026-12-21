@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1A1428">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2333CCBB'/%3E%3Ccircle cx='16' cy='18' r='7' fill='%231A1428'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23FFF8EC'/%3E%3C/svg%3E">
+  <title>SEKAI Hop · 世界跳跳</title>
+  <style>:root{--accent:51 204 187;--ink-accent:51 204 187;--ink:26 20 40;--paper:255 248 236;--muted:107 92 134;--outline:#1a1428;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--radius:18px}*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}html,body{height:100%}body{color:rgb(var(--ink));-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;background:#1a1428;justify-content:center;align-items:center;font-family:Noto Sans SC,PingFang SC,Hiragino Sans,Microsoft YaHei,sans-serif;display:flex;overflow:hidden}button{cursor:pointer;color:inherit;background:0 0;border:0;font-family:inherit}:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:3px}#app{width:min(100vw,66vh);height:100vh;background:#b8ece4;width:min(100vw,66dvh);height:100dvh;position:relative;overflow:hidden;box-shadow:0 0 80px #0000008c}#stage{touch-action:none;width:100%;height:100%;display:block;position:absolute;top:0;bottom:0;left:0;right:0}#stage[data-mode=preview]{cursor:grab}#stage.dragging{cursor:grabbing}#stage:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:-3px}#hud{pointer-events:none;z-index:5;padding:calc(12px + var(--sat)) 14px 0;position:absolute;top:0;bottom:0;left:0;right:0}.hud-row{align-items:flex-start;gap:8px;display:flex}#hud-score{filter:drop-shadow(0 3px 7px #1a14286b)drop-shadow(0 0 10px #84ffe859);justify-content:center;align-items:center;margin:8px auto 0;display:flex}#hud-score.bump{animation:.26s cubic-bezier(.22,1.35,.36,1) scoreBump}.score-digit{pointer-events:none;width:auto;height:52px;margin:0 -4px;display:block}@keyframes scoreBump{0%{transform:translate(-50%)scale(.88)}45%{transform:translate(-50%)scale(1.12)}to{transform:translate(-50%)scale(1)}}.icon-btn{pointer-events:auto;width:38px;height:38px;color:rgb(var(--ink));background:#fff8eceb;border-radius:50%;place-items:center;margin-left:auto;display:grid;box-shadow:0 3px 10px #1a142838}.icon-btn:after{content:"";border-radius:50%;position:absolute;top:-3px;bottom:-3px;left:-3px;right:-3px}.icon-btn{position:relative}.ic{fill:currentColor;width:21px;height:21px}#btn-mute .ic-mute,:root[data-muted] #btn-mute .ic-sound{display:none}:root[data-muted] #btn-mute .ic-mute{display:block}.combo{filter:drop-shadow(0 2px 6px #1a142861);flex-direction:column;align-items:center;gap:0;display:flex;position:absolute;top:26%;right:14px}.combo-tag{pointer-events:none;width:auto;height:18px;display:block}.combo-digits{justify-content:center;align-items:center;margin-top:-2px;display:flex}.combo-digit{pointer-events:none;width:auto;height:46px;margin:0 -4px;display:block}.combo[data-tone=ap]{filter:drop-shadow(0 2px 6px #1a14286b)drop-shadow(0 0 10px #84ffe866)}.combo.bump{animation:.28s cubic-bezier(.22,1.4,.36,1) comboBump}@keyframes comboBump{0%{transform:scale(.82)}45%{transform:scale(1.16)}to{transform:scale(1)}}#ready-hint{color:#fff8ec;backdrop-filter:blur(6px);white-space:nowrap;background:#1a1428b8;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:700;position:absolute;top:76%;left:50%;transform:translate(-50%,-50%)}#pops{pointer-events:none;z-index:6;position:absolute;top:0;bottom:0;left:0;right:0}.pop{white-space:nowrap;text-align:center;filter:drop-shadow(0 2px 6px #1a14286b);flex-direction:column;align-items:center;animation:.88s ease-out forwards popUp;display:flex;position:absolute;transform:translate(-50%,-50%)}.pop-img{pointer-events:none;width:auto;height:30px;display:block}.pop.perfect{filter:drop-shadow(0 2px 7px #1a142875)drop-shadow(0 0 10px #fff5b06b)}.pop.perfect .pop-img{height:35px}.pop.great .pop-img{height:29px}.pop.good .pop-img{height:26px}.pop small{letter-spacing:.04em;font-variant-numeric:tabular-nums;text-shadow:-1.5px -1.5px 0 var(--outline), 0 -1.5px 0 var(--outline), 1.5px -1.5px 0 var(--outline), -1.5px 0 0 var(--outline), 1.5px 0 0 var(--outline), -1.5px 1.5px 0 var(--outline), 0 1.5px 0 var(--outline), 1.5px 1.5px 0 var(--outline);margin-top:1px;font-size:13px;font-weight:900;display:block}.pop.perfect small{color:#fff5b0}.pop.great small{color:#f5a3ff}.pop.good small{color:#7dd0ff}@keyframes popUp{0%{opacity:0;transform:translate(-50%,-46%)scale(.62)}20%{opacity:1;transform:translate(-50%,-60%)scale(1.14)}36%{opacity:1;transform:translate(-50%,-66%)scale(1.02)}to{opacity:0;transform:translate(-50%,-114%)scale(1)}}.screen{z-index:8;padding:calc(14px + var(--sat)) 14px calc(14px + var(--sab));pointer-events:none;flex-direction:column;display:flex;position:absolute;top:0;bottom:0;left:0;right:0}.screen>*{pointer-events:auto}#scr-title{justify-content:space-between}.title-top{text-align:center;padding-top:1vh}.view-tools{color:rgb(var(--ink));justify-content:center;align-items:center;gap:10px;margin-top:6px;font-size:12px;display:flex}.view-tools span{background:#fff8ecd9;border-radius:999px;padding:5px 9px}.view-reset{background:#fff8ecd9;border-radius:999px;min-width:44px;min-height:44px;padding:0 10px;font-size:12px;font-weight:700}.view-reset:hover,.view-reset:active{background:#fff8ec}.logo{color:#fff8ec;text-shadow:0 3px #1a14288c,0 8px 22px #1a142873;font-size:clamp(22px,6.6vw,32px);font-weight:900}.logo-sub{letter-spacing:.2em;color:#ffe9a8;text-shadow:0 2px 8px #1a14288c;margin-top:6px;font-size:13px;font-weight:700}.best{backdrop-filter:blur(6px);background:#1a1428b8;border-radius:999px;align-items:baseline;gap:8px;margin-top:10px;padding:5px 14px;display:inline-flex}.best i{color:#ffe9a8;font-size:11px;font-style:normal;font-weight:700}.best b{color:#fff;font-variant-numeric:tabular-nums;font-size:18px;font-weight:800}.title-bottom{border-radius:var(--radius);background:#fff8ecf0;flex-direction:column;gap:8px;padding:12px 12px 14px;display:flex;box-shadow:0 12px 32px #1a142847}.units{gap:6px;display:flex;overflow-x:auto}.unit-tab{color:rgb(var(--muted));background:#1a142814;border-radius:999px;flex:none;padding:6px 10px;font-size:12px;font-weight:800}.unit-tab[aria-pressed=true]{background:rgb(var(--accent));color:#1a1428}.chars{flex-wrap:wrap;gap:6px;display:flex}.char-chip{background:#fff;border-radius:999px;align-items:center;gap:6px;padding:6px 10px;font-size:12px;font-weight:700;display:inline-flex;box-shadow:0 1px 4px #1a14281f}.char-chip i{border-radius:50%;width:10px;height:10px;display:block}.char-chip[aria-pressed=true]{outline:2px solid rgb(var(--accent));background:#fff8e0}.who{color:rgb(var(--muted));text-align:center;font-size:12px;font-weight:700}.who b{color:rgb(var(--ink))}.cta{background:linear-gradient(180deg,#ffe27a,rgb(var(--accent)));color:#1a1428;letter-spacing:.18em;text-indent:.18em;border-radius:999px;width:100%;padding:14px;font-size:18px;font-weight:900;box-shadow:0 5px #1a142840,0 10px 20px #1a142833}.cta:active{transform:translateY(3px);box-shadow:0 2px #1a142840}.ghost{background:#1a142814;border-radius:999px;width:100%;padding:11px;font-size:13px;font-weight:800}.credit{text-align:center}.credit button{color:rgb(var(--muted));text-underline-offset:2px;font-size:11px;font-weight:700;text-decoration:underline}#scr-result{justify-content:flex-start;gap:8px}.result-stage{height:clamp(160px,34vh,300px);flex:none;height:clamp(160px,34dvh,300px);position:relative;pointer-events:none!important}.result-title{color:rgb(var(--ink));background:rgb(var(--paper) / .9);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;position:absolute;top:0;left:0}.result-sound{pointer-events:auto;background:rgb(var(--paper) / .9);border-radius:999px;min-width:44px;min-height:44px;padding:0 12px;font-size:12px;font-weight:700;position:absolute;top:0;right:0}.result-track{color:rgb(var(--ink));white-space:nowrap;background:rgb(var(--paper) / .85);pointer-events:auto;text-underline-offset:3px;border-radius:999px;padding:4px 10px;font-size:11px;position:absolute;bottom:0;left:50%;transform:translate(-50%)}.result-scroll{overscroll-behavior:contain;touch-action:pan-y;background:rgb(var(--paper));border-radius:var(--radius);flex-direction:column;flex:1;gap:12px;min-height:0;padding:18px 16px;display:flex;overflow-y:auto;box-shadow:0 12px 32px #1a14284d}.result-scroll::-webkit-scrollbar{width:0}.result-scroll>*{flex-shrink:0}.score-hero{flex-flow:wrap;align-items:center;gap:10px;display:flex}.score-hero i{color:rgb(var(--muted));letter-spacing:.08em;font-size:11px;font-style:normal;font-weight:800}.score-hero b{filter:drop-shadow(0 2px 4px #1a14283d);align-items:center;line-height:1;display:inline-flex}.res-score-digit{pointer-events:none;width:auto;height:44px;margin:0 -3px;display:block}.newbadge{letter-spacing:.08em;background:#ffd24a;border-radius:999px;align-self:center;padding:3px 9px;font-size:11px;font-weight:900}.tally{background:#1a14281a;border-radius:12px;grid-template-columns:1fr 1fr;gap:1px;list-style:none;display:grid;overflow:hidden}.tally li{background:#fff;justify-content:space-between;padding:9px 12px;display:flex}.tally i{color:rgb(var(--muted));font-size:12.5px;font-style:normal;font-weight:700}.tally b{font-variant-numeric:tabular-nums;font-size:15px;font-weight:800}.tally .j-perfect i,.tally .j-perfect b{background:linear-gradient(115deg,#1ebfa3 0%,#6b85ee 36%,#d466e8 68%,#deaa1a 100%);color:#0000;-webkit-background-clip:text;background-clip:text}.tally .j-great i,.tally .j-great b{color:#c850e6}.tally .j-good i,.tally .j-good b{color:#2298e8}.rank{background:#fff;border-radius:12px;flex-direction:column;gap:8px;padding:12px;display:flex}.rank-head{justify-content:space-between;align-items:baseline;display:flex}.rank-head button{font-size:13px;font-weight:800}.rank-head span{color:rgb(var(--muted));font-size:11px;font-weight:800}.rank-list{flex-direction:column;gap:5px;list-style:none;display:flex}.rank-list li{align-items:center;gap:8px;font-size:12.5px;display:flex}.rank-list .no{text-align:center;width:20px;color:rgb(var(--muted));font-variant-numeric:tabular-nums;font-weight:900}.rank-list li:nth-child(-n+3) .no{color:#b8860b}.rank-list img{object-fit:cover;background:#ede6f5;border-radius:50%;width:22px;height:22px}.rank-list .nm{text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;font-weight:700;overflow:hidden}.rank-list .sc{font-variant-numeric:tabular-nums;font-weight:800}.rank-list li.me{background:#fff4d8;border-radius:8px;margin:-2px -5px;padding:2px 5px}.rank-empty{color:rgb(var(--muted));font-size:12px;line-height:1.6}.result-btns{background:rgb(var(--paper));border-radius:var(--radius);flex:none;gap:8px;padding:10px;display:flex}.result-btns .cta{flex:1;font-size:16px}.result-btns .ghost{width:auto;padding:0 16px}@media (max-height:500px){.result-stage{height:125px}.result-track{font-size:10px}.result-title{font-size:11px}}.result-note{color:rgb(var(--muted));text-align:center;font-size:11.5px}#scr-about{justify-content:center}.about-scroll{overscroll-behavior:contain;background:rgb(var(--paper));border-radius:var(--radius);flex-direction:column;gap:14px;max-height:100%;padding:0 16px 20px;display:flex;overflow-y:auto;box-shadow:0 12px 32px #1a14284d}.about-scroll::-webkit-scrollbar{width:0}.about-head{z-index:1;background:rgb(var(--paper));align-items:center;gap:10px;padding:14px 0 10px;display:flex;position:sticky;top:0}.about-head h2{font-size:18px;font-weight:900}.about-head .ghost{width:auto;margin-left:auto;padding:7px 14px;font-size:13px}.about-h{letter-spacing:.14em;color:#8a6a14;font-size:11px;font-weight:900}.about-sec{flex-direction:column;gap:8px;display:flex}.about-list{flex-direction:column;gap:10px;list-style:none;display:flex}.about-list b{font-size:13.5px;font-weight:800;display:block}.about-list span{color:rgb(var(--muted));font-size:11.5px;line-height:1.5;display:block}.about-list a{color:inherit;text-underline-offset:3px}.about-play{flex-direction:column;gap:7px;list-style:none;display:flex}.about-play li{padding-left:13px;font-size:12px;line-height:1.65;position:relative}.about-play li:before{content:"";background:rgb(var(--accent));border-radius:50%;width:5px;height:5px;position:absolute;top:.62em;left:2px}.about-note{color:rgb(var(--muted));text-align:center;border-top:1px solid #1a14281a;padding-top:12px;font-size:11px;line-height:1.6}#boot{z-index:20;color:#fff8ec;letter-spacing:.16em;background:#1a1428;place-items:center;font-size:13.5px;font-weight:700;transition:opacity .3s;display:grid;position:absolute;top:0;bottom:0;left:0;right:0}#boot.gone{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){*,:before,:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.pop{opacity:1;animation:none!important}}</style>
+  <script type="module" crossorigin src="./assets/index-BE8tToee.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BJIoqUy2.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage" role="button" tabindex="0" aria-label="拖动或使用方向键观察角色，Home 键复位视角"></canvas>
+    <div id="hud" hidden>
+      <div class="hud-row">
+        <button id="btn-pause" class="icon-btn" aria-label="暂停游戏">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        </button>
+        <button id="btn-mute" class="icon-btn" aria-label="音效开关" aria-pressed="false">
+          <svg class="ic ic-sound" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h3l4-3.6v13.2L7 15H4z"/>
+            <path d="M14.6 8.6a4.8 4.8 0 010 6.8M17.2 6a8.4 8.4 0 010 12" fill="none"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="ic ic-mute" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h3l4-3.6v13.2L7 15H4z"/>
+            <path d="M15.2 9.4l5 5.2M20.2 9.4l-5 5.2" fill="none"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div id="hud-score" aria-label="0"></div>
+      <div class="combo" id="hud-combo" data-tone="ap" hidden>
+        <img class="combo-tag" id="hud-combo-label" alt="COMBO" draggable="false">
+        <div class="combo-digits" id="hud-combo-digits"></div>
+      </div>
+      <p id="ready-hint" hidden>按住蓄力 · 松手跳出去</p>
+    </div>
+    <div id="pops" aria-hidden="true"></div>
+    <section id="scr-title" class="screen">
+      <div class="title-top">
+        <h1 class="logo">SEKAI Hop</h1>
+        <p class="logo-sub">世界跳跳</p>
+        <div class="best"><i>最高分</i><b id="title-best">0</b></div>
+        <div class="view-tools"><span>拖动观察角色</span><button id="btn-view-reset" class="view-reset" type="button">视角复位</button></div>
+      </div>
+      <div class="title-bottom">
+        <div class="picker-head"><strong>选一位搭档</strong><span>31 位角色 · 6 个组合</span></div>
+        <div class="character-picker">
+          <div class="units" id="units" role="group" aria-label="选择组合"></div>
+          <div class="chars" id="chars" role="group" aria-label="选择角色"></div>
+          <p class="who" aria-live="polite"><b id="who-name">初音未来</b> · <span id="who-unit">VIRTUAL SINGER</span></p>
+        </div>
+        <button id="btn-start" class="cta">开始跳跃</button>
+        <p class="play-hint">按住画面蓄力，松手起跳<span class="keyboard-hint"> · 空格 / ↑</span></p>
+        <div class="title-footer">
+          <button id="btn-title-mute" class="text-btn" aria-pressed="false">声音：开</button>
+          <button id="btn-result-bgm" class="text-btn" type="button" aria-pressed="true">结算 BGM：开</button>
+          <span id="save-status" class="save-status" role="status">成绩保存在此设备</span>
+          <button id="btn-immersive" class="text-btn" aria-pressed="false" hidden>沉浸模式</button>
+          <button id="btn-about" class="text-btn" type="button">关于</button>
+        </div>
+      </div>
+    </section>
+    <section id="scr-result" class="screen" hidden>
+      <div id="result-stage" class="result-stage" role="group" aria-label="角色坐在地上跟随音乐旋转，随节拍伸缩">
+        <p class="result-title">本局结束</p>
+        <button id="btn-result-mute" class="result-sound" type="button" aria-pressed="false">静音</button>
+        <a class="result-track" href="https://www.bilibili.com/video/BV1hXbN6VEKV/" target="_blank" rel="noopener noreferrer">♪ 朋友的酒 DJ · 活跃黑江乐</a>
+      </div>
+      <div class="result-scroll" id="result-scroll">
+        <div class="score-hero">
+          <i>本局得分</i>
+          <b id="res-score" aria-label="0"></b>
+          <span class="newbadge" id="res-new" hidden>新纪录</span>
+        </div>
+        <ul class="tally">
+          <li><i>历史最高</i><b id="res-best">0</b></li>
+          <li><i>跳过的台子</i><b id="res-jumps">0</b></li>
+          <li class="j-perfect"><i>PERFECT</i><b id="res-perfect">0</b></li>
+          <li class="j-great"><i>GREAT</i><b id="res-great">0</b></li>
+          <li class="j-good"><i>GOOD</i><b id="res-good">0</b></li>
+          <li><i>最长 COMBO</i><b id="res-combo">0</b></li>
+        </ul>
+        <p id="res-tip" class="result-tip"></p>
+        <button id="btn-poster" class="ghost poster-trigger" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg>
+          制作成绩卡
+        </button>
+        <div class="rank" id="rank-panel">
+          <div class="rank-head">
+            <h3 id="rank-title">本周排行榜</h3>
+            <button id="rank-refresh" type="button" aria-label="刷新周榜">刷新</button>
+            <span id="rank-me"></span>
+          </div>
+          <ol class="rank-list" id="rank-list"></ol>
+          <p class="rank-empty" id="rank-empty" role="status" hidden>正在更新本周排名…</p>
+        </div>
+        <p class="result-note" id="res-note" role="status" hidden></p>
+      </div>
+      <div class="result-btns">
+        <button id="btn-retry" class="cta">再跳一次</button>
+        <button id="btn-home" class="ghost">换个搭档</button>
+      </div>
+    </section>
+    <section id="scr-about" class="screen" hidden>
+      <div class="about-scroll">
+        <div class="about-head">
+          <h2>关于本作</h2>
+          <button id="btn-about-back" class="ghost" type="button">返回</button>
+        </div>
+        <div id="about-credits"></div>
+        <div class="about-sec">
+          <p class="about-h">玩法</p>
+          <ul class="about-play">
+            <li>这就是<b>跳一跳</b>。按住蓄力，松手沿抛物线跳向下一块台子。</li>
+            <li>蓄力越久跳得越远。台子被压扁，就是你现在攒了多少力。</li>
+            <li>踩中台面继续跳；踩空就掉下去。</li>
+            <li>踩在<b>中心圆</b>上是彩虹 PERFECT，踩在中圈是粉色 GREAT，两者都会叠 COMBO；PERFECT 拿满额连击分，GREAT 按 70% 结算。</li>
+            <li>踩在台边是蓝色 GOOD，+1 分但会中断 COMBO。</li>
+            <li>跳得越远，台子越小、间距越散，有的还会沿跳线前后移动（踩稳后停止）。</li>
+            <li>桌面端也可用空格或 ↑ 蓄力。</li>
+          </ul>
+        </div>
+        <p class="about-note" id="about-note"></p>
+      </div>
+    </section>
+    <div id="boot">载 入 中</div>
+  </div>
+  <dialog id="pause-dialog" class="dialog" aria-labelledby="pause-title">
+    <h2 id="pause-title">休息一下</h2>
+    <p>这一跳已暂停。准备好了，再继续。</p>
+    <button id="btn-resume" class="cta" autofocus>继续跳跃</button>
+    <p>按 Esc 也可以继续</p>
+  </dialog>
+  <dialog id="poster-dialog" class="dialog" aria-labelledby="poster-title">
+    <div class="dialog-head"><h2 id="poster-title">我的成绩卡</h2><button id="poster-close" class="ghost" autofocus>关闭</button></div>
+    <img id="poster-preview" alt="本局成绩卡" hidden>
+    <p id="poster-status" role="status">正在制作成绩卡…</p>
+    <div class="poster-actions"><button id="poster-save" class="cta" disabled>保存成绩卡</button><button id="poster-share" class="ghost" hidden>分享图片</button></div>
+    <button id="poster-link" class="ghost" hidden>邀请朋友来玩</button>
+  </dialog>
+</body>
+</html>
