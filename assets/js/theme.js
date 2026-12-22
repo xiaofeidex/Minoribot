@@ -20,6 +20,7 @@
     "flap.html": { no: "03", name: "实乃里会飞", en: "FLAP" },
     "doudizhu.html": { no: "03", name: "斗地主", en: "DOU DIZHU" },
     "ktv.html": { no: "02", name: "KTV 歌词", en: "KTV" },
+    "hop.html": { no: "03", name: "世界跳跳", en: "HOP" },
     "changelog.html": { no: "04", name: "更新日志", en: "CHANGELOG" }
   };
 
@@ -29,7 +30,7 @@
     var map = {
       index: "home", songs: "songs", games: "games", changelog: "log",
       display: "display", help: "help", ktv: "songs", "gomoku": "games",
-      "gomoku-online": "games", flap: "games", doudizhu: "games"
+      "gomoku-online": "games", flap: "games", doudizhu: "games", hop: "games"
     };
     return map[key] || "home";
   }

@@ -538,6 +538,36 @@ python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua                     # 
 **验证**：6 个页面 0 报错；背景层 / 水印 / 4 个角标 / 12 个角度读数 / 5 个章节站点 / 日志检索（筛 "741" → 2 条，筛不到 → 空态）均正常；
 1440 与 390 宽度无横向溢出；深色主题正常。
 
+### 34. 拉取「世界跳跳」更新 + 修复跳跳页圆盘映射（2026-12-22）
+
+**操作**：服务器重启后，`git pull --ff-only` 拉取 7 个提交（`42f4033..1eb1d0f`，198 个文件）：
+新增「世界跳跳（SEKAI Hop）」小游戏（`hop.html` + `sekai-hop/`，31 角色 / 6 组合，素材全部本地化），
+`games.html` 新增卡片、`web.config` 增加 `.bin` / `.m4a` MIME。
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/theme.js` | `PAGES` 增加 `hop.html`（03 / 世界跳跳 / HOP）；`currentPageId()` 映射 `hop: "games"`——修复跳跳页圆盘错误高亮「首页」的问题；`v=5` → `v=6` |
+| 12 个 html | `theme.js?v=6` |
+| `changelog.html` | v2.5 追加「圆盘导航识别世界跳跳页」一条 |
+| `.gitignore` | 补回 `docs/.tmp*`（之前误提交过临时脚本） |
+
+**服务状态**（重启后）：IIS 站点自动启动并正常；`ops/restart.ps1` 拉起 8082 五子棋 / 8083 斗地主 / 8084 成绩服务。
+聊天代理 8081 由 `C:\huahua-chat\config.json` 驱动（`server/config.json` 不存在），本轮按业主要求**不启用**。
+
+**验证**：8 个页面 0 报错 / 0 个 4xx；`hop.html` 圆盘高亮「摸摸豪斯」；`sekai-hop/` 资源（js/css/mp3/m4a/wav/bin/png/webp）全部 200；
+`/api/scores?game=flap` 返回成绩；公网 `http://minoribot-qiz.art/hop.html` 正常。
+
+### 35. 世界跳跳：移除仿制说明与周榜 UI（2026-12-22）
+
+| 文件 | 改动 |
+|---|---|
+| `hop.html` | 删除底部 `.callout.callout--tips.hop__note` 说明块（仿制版本 / 素材版权那段） |
+| `games.html` | 删除同内容的 `.callout--warn` 说明块 |
+| `sekai-hop/index.html` | `<head>` 注入 `<style>#rank-panel,#res-note{display:none!important}</style>`：隐藏结果页的「本周排行榜」卡片与「成绩已保存在此设备；在哔哩哔哩 Toy 中可参与周榜」提示。**不删 DOM**——游戏 JS 会直接操作 `#rank-list` / `#rank-title` 等节点，删掉会报错 |
+
+**说明**：周榜逻辑仍在 JS 里跑（在站内打开时 `unsupported`，本来也只会显示「在哔哩哔哩 Toy 中打开，即可查看周榜」），现在这部分 UI 不再展示；本地最高分与成绩卡功能不受影响。
+验证：`hop.html`、`games.html`、`sekai-hop/index.html` 与 iframe 内均无报错；`#rank-panel` 与 `#res-note` 计算样式为 `display:none`；页面文案中已无「个人自用的仿制版本」。
+
 ## 还没做的
 
 - ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）
