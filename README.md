@@ -13,6 +13,7 @@ songs.html            歌曲一览（741 首全曲库，点曲绘进 KTV）
 ktv.html              KTV 歌词页（?id=<musicId>）
 ktv-list.html         旧点歌台地址 → 跳转 songs.html
 gomoku.html           五子棋（单人 + 联机 + Live2D）
+gomoku-online.html    旧版联机五子棋独立页（联机功能已集成到 gomoku.html）
 doudizhu.html         斗地主（联机 + 人机）
 flap.html             实乃里会飞
 hop.html              世界跳跳（SEKAI Hop）站点外壳页，游戏本体在 sekai-hop/
