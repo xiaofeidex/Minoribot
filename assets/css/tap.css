@@ -1,0 +1,659 @@
+/* ==========================================================================
+   花花Bot · 戳戳角色（4K 点击街机）
+   遵循全站暖纸 + 墨色 + 珊瑚橙工业制图风
+   ========================================================================== */
+
+.page-tap .tap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.tap__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+/* 顶部仪器读数条 */
+.tap__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.tap__metric {
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 0.55rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.tap__metric-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tap__metric-val {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tap__metric--time .tap__metric-val {
+  color: var(--accent-deep, #e8583d);
+}
+
+/* 游戏主框架 */
+.tap__frame {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 5;
+  max-height: 640px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  --char-color: #ffccaa;
+}
+
+/* 轨道网格背景 */
+.tap__board {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  overflow: hidden;
+}
+
+.tap__lane-lines {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tap__lane-lines span {
+  border-right: 1px dashed var(--line-strong, rgba(23, 24, 27, 0.22));
+}
+
+.tap__lane-lines span:last-child {
+  border-right: none;
+}
+
+/* 底部判定线与按键提示 */
+.tap__judge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  border-top: 2px solid var(--accent-deep, #e8583d);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tap__keys-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+  z-index: 5;
+  align-items: end;
+  padding-bottom: 6px;
+}
+
+.tap__keys-bar span {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  opacity: 0.6;
+  text-shadow: 0 1px 0 var(--surface);
+}
+
+/* 格子行（使用绝对定位便于丝滑下落过渡） */
+.tap__rows {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.tap__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 20%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  transition: transform 95ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tap__row.is-new {
+  transition: none;
+}
+
+.tap__cell {
+  position: relative;
+  border: none;
+  border-bottom: 1px solid var(--line, rgba(23, 24, 27, 0.1));
+  background: transparent;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tap__cell:active {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.tap__cell.is-miss {
+  background: rgba(232, 88, 61, 0.35) !important;
+  animation: tap-miss 220ms ease;
+}
+
+@keyframes tap-miss {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.tap__tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--char-color) 42%, var(--surface));
+  box-shadow: 2px 2px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 80ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.tap__tile img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  pointer-events: none;
+  border-radius: 6px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.14));
+}
+
+.tap__row[data-row="0"] .tap__tile {
+  border-color: var(--accent-deep, #e8583d);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.tap__cell.is-hit .tap__tile {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  opacity: 0.32;
+  transform: scale(0.84) translateY(3px);
+  box-shadow: none;
+}
+
+.tap__cell.is-hit .tap__tile::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: var(--accent-deep, #e8583d);
+}
+
+/* 点击反馈浮字 */
+.tap__pop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--accent-deep, #e8583d);
+  pointer-events: none;
+  animation: tap-pop-up 340ms ease-out forwards;
+  z-index: 6;
+}
+
+@keyframes tap-pop-up {
+  0% { opacity: 1; transform: translate(-50%, -30%) scale(0.9); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(1.15); }
+}
+
+/* 按键脉冲层 */
+.tap__flash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 25%;
+  pointer-events: none;
+  z-index: 1;
+  background: transparent;
+  transition: background 110ms ease;
+}
+
+.tap__flash.is-on {
+  background: color-mix(in srgb, var(--char-color) 28%, transparent);
+}
+
+/* 开始 / 结算遮罩 */
+.tap__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--paper, #f5f3ee) 86%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.tap__overlay.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tap__modal {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 1.35rem 1.25rem;
+  text-align: center;
+}
+
+.tap__modal-avatar {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 0.65rem;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--char-color) 40%, var(--surface));
+  box-shadow: 3px 3px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.tap__modal-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tap__modal h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  margin: 0 0 0.3rem;
+  color: var(--ink);
+}
+
+.tap__modal-sub {
+  margin: 0 0 0.9rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.tap__result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.85rem;
+}
+
+.tap__result-box {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.25rem;
+  background: var(--bg);
+}
+
+.tap__result-box span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.tap__result-box strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tap__rank {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  padding: 0.2rem 0.65rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tap__modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* 右侧控制栏 */
+.tap__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tap__panel {
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 1rem 1.05rem;
+}
+
+.tap__panel h2 {
+  font-size: 0.98rem;
+  margin: 0 0 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tap__panel-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* 模式切换 */
+.tap__modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.tap__mode-btn {
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.48rem 0.35rem;
+  cursor: pointer;
+  transition: transform 90ms ease, background 120ms ease, box-shadow 90ms ease;
+}
+
+.tap__mode-btn:hover {
+  background: var(--surface-2, #efede6);
+}
+
+.tap__mode-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.tap__mode-desc {
+  margin: 0.55rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+/* 角色选择器 */
+.tap__char-now {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+
+.tap__char-now img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--bg);
+  object-fit: cover;
+}
+
+.tap__char-now strong {
+  color: var(--ink);
+}
+
+.tap__chars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.36rem;
+}
+
+.tap__char-btn {
+  appearance: none;
+  padding: 2px;
+  border: 1.5px solid var(--line-strong, rgba(23, 24, 27, 0.2));
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition: transform 80ms ease, border-color 120ms ease, box-shadow 80ms ease;
+}
+
+.tap__char-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.tap__char-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--ink);
+}
+
+.tap__char-btn.is-active {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--c, var(--accent)) 45%, var(--surface));
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* 按键映射 */
+.tap__keybinds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+}
+
+.tap__key-btn {
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.2rem;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.tap__key-btn.is-listening {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tap__controls-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.tap__best-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.tap__best-item {
+  border: 1px solid var(--line-strong, rgba(23, 24, 27, 0.25));
+  border-radius: var(--radius);
+  padding: 0.45rem 0.35rem;
+  text-align: center;
+  background: var(--bg);
+}
+
+.tap__best-item span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.tap__best-item strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tap__best-item small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.tap__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 0.35rem 0.1rem;
+}
+
+.tap__back:hover {
+  color: var(--accent-deep, #e8583d);
+}
+
+.tap__back .icon {
+  transform: rotate(180deg);
+}
+
+/* 暗色主题微调 */
+[data-theme="dark"] .tap__overlay {
+  background: rgba(20, 23, 27, 0.86);
+}
+
+[data-theme="dark"] .tap__lane-lines span {
+  border-right-color: rgba(241, 240, 236, 0.22);
+}
+
+[data-theme="dark"] .tap__cell {
+  border-bottom-color: rgba(241, 240, 236, 0.12);
+}
+
+[data-theme="dark"] .tap__tile {
+  background: color-mix(in srgb, var(--char-color) 28%, var(--surface));
+}
+
+[data-theme="dark"] .tap__keys-bar span {
+  text-shadow: 0 1px 0 #14171b;
+}
+
+[data-theme="dark"] .tap__best-item {
+  border-color: rgba(241, 240, 236, 0.2);
+}
+
+/* 响应式 */
+@media (max-width: 960px) {
+  .page-tap .tap {
+    grid-template-columns: 1fr;
+  }
+
+  .tap__frame {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 520px) {
+  .tap__metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .tap__frame {
+    aspect-ratio: 4 / 5;
+    max-height: 70vh;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .tap__chars {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}

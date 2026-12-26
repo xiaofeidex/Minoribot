@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 428" width="760" height="428" role="img" aria-label="戳戳角色 封面">
+  <defs>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#17181b" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="760" height="428" fill="#f5f3ee"/>
+  <rect width="760" height="428" fill="url(#grid)"/>
+
+  <!-- 角落裁切标 -->
+  <g stroke="#17181b" stroke-width="2" fill="none" opacity="0.35">
+    <path d="M22 40V22h18M738 40V22h-18M22 388v18h18M738 388v18h-18"/>
+  </g>
+
+  <!-- 4 列下落轨道 -->
+  <g transform="translate(150,24)">
+    <rect x="0" y="0" width="460" height="380" rx="4" fill="#fbfaf7" stroke="#17181b" stroke-width="3"/>
+    <rect x="6" y="6" width="460" height="380" rx="4" fill="#17181b" opacity="0.14"/>
+    <rect x="0" y="0" width="460" height="380" rx="4" fill="#fbfaf7" stroke="#17181b" stroke-width="3"/>
+
+    <!-- 列虚线 -->
+    <line x1="115" y1="0" x2="115" y2="380" stroke="#17181b" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <line x1="230" y1="0" x2="230" y2="380" stroke="#17181b" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <line x1="345" y1="0" x2="345" y2="380" stroke="#17181b" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- 行分割 -->
+    <line x1="0" y1="95" x2="460" y2="95" stroke="#17181b" stroke-opacity="0.14" stroke-width="1.5"/>
+    <line x1="0" y1="190" x2="460" y2="190" stroke="#17181b" stroke-opacity="0.14" stroke-width="1.5"/>
+    <line x1="0" y1="285" x2="460" y2="285" stroke="#e8583d" stroke-width="3"/>
+
+    <!-- 底部判定区 -->
+    <rect x="1.5" y="286.5" width="457" height="92" fill="#ff7a5c" fill-opacity="0.1"/>
+
+    <!-- 目标方块（用站内真实角色头像） -->
+    <!-- 第 1 行（最上）：雫 -->
+    <g transform="translate(242,10)">
+      <rect x="3" y="3" width="91" height="75" rx="3" fill="#17181b"/>
+      <rect width="91" height="75" rx="3" fill="#d3f7e8" stroke="#17181b" stroke-width="2"/>
+      <image href="avatars/shizuku.png" x="12" y="4" width="67" height="67"/>
+    </g>
+
+    <!-- 第 2 行：爱莉 -->
+    <g transform="translate(12,105)">
+      <rect x="3" y="3" width="91" height="75" rx="3" fill="#17181b"/>
+      <rect width="91" height="75" rx="3" fill="#ffe1ee" stroke="#17181b" stroke-width="2"/>
+      <image href="avatars/airi.png" x="12" y="4" width="67" height="67"/>
+    </g>
+
+    <!-- 第 3 行：遥 -->
+    <g transform="translate(357,200)">
+      <rect x="3" y="3" width="91" height="75" rx="3" fill="#17181b"/>
+      <rect width="91" height="75" rx="3" fill="#d7ecff" stroke="#17181b" stroke-width="2"/>
+      <image href="avatars/haruka.png" x="12" y="4" width="67" height="67"/>
+    </g>
+
+    <!-- 第 4 行（底部判定行）：实乃里（高亮） -->
+    <g transform="translate(127,295)">
+      <rect x="4" y="4" width="91" height="75" rx="3" fill="#17181b"/>
+      <rect width="91" height="75" rx="3" fill="#ffe4cf" stroke="#e8583d" stroke-width="3"/>
+      <image href="avatars/minori.png" x="11" y="4" width="69" height="69"/>
+    </g>
+
+    <!-- 键位标签 -->
+    <g font-family="monospace" font-size="14" font-weight="700" fill="#3e4146" opacity="0.65" text-anchor="middle">
+      <text x="57" y="368">D</text>
+      <text x="172" y="368">F</text>
+      <text x="287" y="368">J</text>
+      <text x="402" y="368">K</text>
+    </g>
+  </g>
+
+  <!-- 左侧仪表装饰 -->
+  <g transform="translate(40,56)">
+    <rect width="84" height="54" rx="2" fill="#fbfaf7" stroke="#17181b" stroke-width="2"/>
+    <text x="10" y="19" font-family="monospace" font-size="10" fill="#7d8085">TIME</text>
+    <text x="10" y="43" font-family="sans-serif" font-size="22" font-weight="800" fill="#e8583d">20.0</text>
+  </g>
+
+  <!-- 右侧装饰 -->
+  <g transform="translate(636,310)">
+    <rect width="84" height="54" rx="2" fill="#ff7a5c" stroke="#17181b" stroke-width="2"/>
+    <text x="10" y="19" font-family="monospace" font-size="10" fill="#fff">MODE</text>
+    <text x="10" y="42" font-family="sans-serif" font-size="18" font-weight="800" fill="#fff">4K TAP</text>
+  </g>
+</svg>
