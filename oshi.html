@@ -1,0 +1,258 @@
+<!doctype html>
+<!--
+  猜推角 · 摸摸豪斯
+  UI：endfield-ui（终末地风味）—— 变体卡：暖纸（amber / warm / standard / contours / standard / full）
+  主视觉：超大「猜推角」实心字标 + 空心 OSHI 字标 + 候选名单面板
+  页面类型：展示（开场）→ 阅读（答题、结果）
+  玩法与算法移植自 72bdp5wrmg-cmyk.github.io/prsk_character_random（去掉联机对战 / 排行榜）
+-->
+<html lang="zh-CN" data-ef-accent="amber" data-ef-paper="warm" data-ef-cut="standard" data-ef-ground="contours" data-ef-density="standard" data-ef-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>猜推角 · 摸摸豪斯 | 花花Bot</title>
+<meta name="description" content="猜推角：心里想一位《世界计划》的角色，按直觉回答几道题，我来猜 TA 是谁。26 人 / 56 人两种模式，全部在浏览器本地计算。">
+<meta name="theme-color" content="#f3f1ea">
+<meta property="og:title" content="猜推角 · 摸摸豪斯 | 花花Bot">
+<meta property="og:description" content="心里想一位《世界计划》的角色，按直觉回答几道题，我来猜 TA 是谁。26 人 / 56 人两种模式。">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("hh-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="assets/css/endfield.css?v=1">
+<link rel="stylesheet" href="assets/css/oshi.css?v=2">
+</head>
+<body class="ef ef-contours">
+<div class="ef-tri" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="oshi-top">
+  <a class="oshi-brand" href="games.html">
+    <span class="oshi-brand__mark" aria-hidden="true">//</span>
+    <span class="oshi-brand__name">花花Bot</span>
+    <span class="oshi-brand__sub">OSHI GUESS</span>
+  </a>
+  <span class="oshi-top__spacer"></span>
+  <nav class="oshi-top__nav" aria-label="页面导航">
+    <a href="games.html">摸摸豪斯</a>
+    <a href="index.html">首页</a>
+  </nav>
+  <button class="ef-btn small" id="theme-btn" type="button" aria-label="切换深浅主题">深浅</button>
+</header>
+
+<main class="oshi-main">
+
+  <!-- ============ 开场（展示） ============ -->
+  <section class="scr" id="scr-start" aria-labelledby="oshi-title">
+    <div class="oshi-hero">
+      <div class="oshi-hero__copy">
+        <p class="oshi-meta ef-field">
+          <span>2026.12.23</span>
+          <span><b>56</b> 位角色</span>
+          <span><b>87</b> 道题</span>
+          <span><b>2</b> 种模式</span>
+        </p>
+        <p class="ef-eyebrow">// OSHI GUESSING</p>
+        <h1 class="oshi-wordmark" id="oshi-title">
+          <span class="oshi-wm-solid">猜推角</span>
+          <span class="oshi-wm-hollow" aria-hidden="true">OSHI</span>
+        </h1>
+        <p class="oshi-claim"><span class="ef-marker">你推的角色，我来猜。</span></p>
+        <p class="oshi-lede">心里想一位《世界计划》的角色，按直觉回答几道题，我来猜 TA 是谁。<br>判断全部在你这台设备的浏览器里完成；只有你允许时，才会把「哪题怎么答 + 最终推角」以计数形式上传，用来让题库越猜越准。</p>
+
+        <div class="oshi-modes" role="group" aria-label="选择模式">
+          <button class="oshi-mode oshi-mode--primary" type="button" data-mode="56" disabled>
+            <span class="oshi-mode__no" aria-hidden="true">56</span>
+            <span class="oshi-mode__txt"><b>56 人模式</b><small>含各世界的 Virtual Singer</small></span>
+            <span class="oshi-mode__go" aria-hidden="true">→</span>
+          </button>
+          <button class="oshi-mode" type="button" data-mode="26" disabled>
+            <span class="oshi-mode__no" aria-hidden="true">26</span>
+            <span class="oshi-mode__txt"><b>26 人模式</b><small>不含 Virtual Singer</small></span>
+            <span class="oshi-mode__go" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="oshi-optin">
+          <label class="oshi-check">
+            <input type="checkbox" id="learn-opt" checked>
+            <span>把这次的回答以计数形式用于改进题库</span>
+          </label>
+          <a class="oshi-optin__more" href="privacy.html">隐私说明 →</a>
+        </div>
+        <p class="oshi-tip ef-field" id="oshi-status">SOLO PLAY │ 本地计算 │ 正在读取统计…</p>
+      </div>
+
+      <aside class="oshi-side" aria-label="候选与答题方式">
+        <div class="ef-panel oshi-roster">
+          <p class="ef-eyebrow">// CANDIDATES</p>
+          <p class="oshi-roster__total"><b>56</b> 位候选角色</p>
+          <ul class="oshi-roster__list">
+            <li><i style="--c:#3d9be0"></i><span>Leo/need</span><b>4</b></li>
+            <li><i style="--c:#ef8f9f"></i><span>MORE MORE JUMP!</span><b>4</b></li>
+            <li><i style="--c:#e0607a"></i><span>Vivid BAD SQUAD</span><b>4</b></li>
+            <li><i style="--c:#e8a020"></i><span>Wonderlands×Showtime</span><b>4</b></li>
+            <li><i style="--c:#a06a95"></i><span>25 点，Nightcord 见。</span><b>4</b></li>
+            <li><i style="--c:#28b8a8"></i><span>VIRTUAL SINGER</span><b>36</b></li>
+          </ul>
+          <p class="ef-field oshi-roster__note">26 人模式 = 5 个组合 20 人 + 6 位 Virtual Singer；56 人模式再加上各世界的 30 位 Virtual Singer。</p>
+        </div>
+
+        <div class="ef-panel oshi-scale">
+          <p class="ef-eyebrow">// HOW YOU ANSWER</p>
+          <ul class="oshi-scale__list">
+            <li><b>01</b><span>绝对是这样！</span></li>
+            <li><b>02</b><span>比较像</span></li>
+            <li><b>03</b><span>说不准</span></li>
+            <li><b>04</b><span>不太像</span></li>
+            <li><b>05</b><span>绝对不像！</span></li>
+            <li class="is-skip"><b>—</b><span>想不出来（跳过这题）</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="oshi-how">
+      <p class="ef-eyebrow">// HOW IT WORKS</p>
+      <h2 class="ef-bar-title">三步猜出你的推角</h2>
+      <ol class="oshi-steps">
+        <li class="oshi-step">
+          <span class="ef-tag">01</span>
+          <b>想一位推角</b>
+          <span class="ef-read">在心里选定一位《世界计划》的角色，然后选 56 人或 26 人模式。</span>
+        </li>
+        <li class="oshi-step">
+          <span class="ef-tag">02</span>
+          <b>按直觉回答</b>
+          <span class="ef-read">题目会从 80 道「换作 TA 会怎样」里挑，每题五档；答完一题，候选角色的概率都会重新计算。</span>
+        </li>
+        <li class="oshi-step">
+          <span class="ef-tag">03</span>
+          <b>看结果</b>
+          <span class="ef-read">最有把握时游戏会直接说出答案；猜错了可以继续，也可以随时退回上一题。</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 答题 ============ -->
+  <section class="scr" id="scr-q" hidden aria-labelledby="q-text">
+    <div class="oshi-qhead">
+      <button class="ef-back" id="q-back" type="button" aria-label="回到上一题">←</button>
+      <div class="oshi-qmeta">
+        <p class="ef-eyebrow">// QUESTION</p>
+        <p class="ef-field">
+          <span>第 <b id="q-no">01</b> 题</span>
+          <span>上限 30 题</span>
+          <span id="q-mode">56 人模式</span>
+        </p>
+      </div>
+      <div class="oshi-progress">
+        <span class="ef-field">剩余候选 <b id="q-left">56</b> 人</span>
+        <span class="oshi-bar" aria-hidden="true"><i id="q-bar"></i></span>
+      </div>
+    </div>
+
+    <h2 class="oshi-qtext" id="q-text" tabindex="-1">…</h2>
+    <p class="oshi-qhint ef-field" id="q-hint">凭直觉选一个就好。</p>
+
+    <div class="oshi-opts" id="q-opts" role="group" aria-labelledby="q-text"></div>
+
+    <div class="oshi-qfoot">
+      <button class="ef-btn" id="q-dk" type="button">想不出来</button>
+      <button class="ef-btn" id="q-restart" type="button">重新开始</button>
+    </div>
+  </section>
+
+  <!-- ============ 猜 ============ -->
+  <section class="scr" id="scr-guess" hidden aria-labelledby="g-name">
+    <div class="oshi-guess">
+      <p class="ef-eyebrow">// GUESS</p>
+      <p class="oshi-guess__say" id="g-say">我猜，你的推角是：</p>
+
+      <div class="oshi-char" id="g-char">
+        <div class="oshi-char__icon"><img id="g-img" alt="" width="128" height="128"></div>
+        <div class="oshi-char__info">
+          <p class="ef-eyebrow" id="g-unit">// LEO/NEED</p>
+          <h2 class="oshi-char__name" id="g-name">星乃一歌</h2>
+          <p class="oshi-char__zh" id="g-zh">星乃一歌</p>
+        </div>
+      </div>
+
+      <p class="oshi-guess__facts ef-field">
+        <span>把握 <b id="g-conf">0%</b></span>
+        <span>已答 <b id="g-qn">0</b> 题</span>
+        <span>剩余候选 <b id="g-left">0</b> 人</span>
+      </p>
+
+      <div class="ef-actions oshi-guess__actions">
+        <button class="ef-btn go" id="g-yes" type="button">猜中了！</button>
+        <button class="ef-btn" id="g-no" type="button">不是 TA，再猜</button>
+        <button class="ef-btn small" id="g-back" type="button">上一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结果 ============ -->
+  <section class="scr" id="scr-win" hidden aria-labelledby="w-title">
+    <div class="oshi-win">
+      <p class="ef-eyebrow">// BINGO</p>
+      <h2 class="oshi-win__title" id="w-title">猜中了！</h2>
+
+      <div class="oshi-char" id="w-char">
+        <div class="oshi-char__icon"><img id="w-img" alt="" width="128" height="128"></div>
+        <div class="oshi-char__info">
+          <p class="ef-eyebrow" id="w-unit">// LEO/NEED</p>
+          <p class="oshi-char__name" id="w-name">星乃一歌</p>
+          <p class="oshi-char__zh" id="w-zh">星乃一歌</p>
+        </div>
+      </div>
+
+      <p class="oshi-win__stats ef-field">
+        <span>用了 <b id="w-qn">0</b> 题</span>
+        <span>候选剩 <b id="w-left">0</b> 人</span>
+        <span>模式 <b id="w-mode">56 人</b></span>
+      </p>
+
+      <details class="oshi-recap">
+        <summary class="ef-eyebrow">// 答题回顾</summary>
+        <ol class="oshi-recap__list" id="w-recap"></ol>
+      </details>
+
+      <div class="ef-actions">
+        <button class="ef-btn go" id="w-again" type="button">再来一局</button>
+        <button class="ef-btn" id="w-switch" type="button">换个模式</button>
+      </div>
+      <p class="oshi-learnmsg" id="w-learn-msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ============ 没猜中 ============ -->
+  <section class="scr" id="scr-lose" hidden aria-labelledby="l-title">
+    <div class="oshi-lose">
+      <p class="ef-eyebrow">// MISSED</p>
+      <h2 class="oshi-lose__title" id="l-title">这次没猜中……</h2>
+      <p class="oshi-lede">你的推角是谁？点一下告诉我就好，然后我们再开一局。</p>
+
+      <p class="oshi-lose__done" id="l-done" hidden></p>
+      <div class="oshi-picks" id="l-picks" role="group" aria-label="选择你的推角"></div>
+
+      <div class="ef-actions">
+        <button class="ef-btn go" id="l-again" type="button">再来一局</button>
+        <button class="ef-btn" id="l-switch" type="button">换个模式</button>
+      </div>
+      <p class="oshi-learnmsg" id="l-learn-msg" role="status"></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="oshi-foot">
+  <b>// MINORIBOT</b>
+  <span>猜推角 · 玩法与判定算法移植自同人作品「あなたの推しキャラ当てます!!」</span>
+  <span>本地计算；仅在允许时上传匿名计数</span>
+  <a href="privacy.html">隐私说明</a>
+  <a href="games.html">← 摸摸豪斯</a>
+  <a href="index.html">花花Bot 首页</a>
+</footer>
+
+<script src="assets/js/oshi.js?v=2" defer></script>
+</body>
+</html>

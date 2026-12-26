@@ -568,6 +568,74 @@ python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua                     # 
 **说明**：周榜逻辑仍在 JS 里跑（在站内打开时 `unsupported`，本来也只会显示「在哔哩哔哩 Toy 中打开，即可查看周榜」），现在这部分 UI 不再展示；本地最高分与成绩卡功能不受影响。
 验证：`hop.html`、`games.html`、`sekai-hop/index.html` 与 iframe 内均无报错；`#rank-panel` 与 `#res-note` 计算样式为 `display:none`；页面文案中已无「个人自用的仿制版本」。
 
+### 36. 摸摸豪斯新游戏「猜推角」（endfield-ui 风格，2026-12-23）
+
+业主指定：移植 <https://72bdp5wrmg-cmyk.github.io/prsk_character_random/oshi.html> 的「猜推角」玩法与算法到摸摸豪斯，
+**去掉联机对战与排行榜**；UI 按 <https://github.com/hhikr/endfield-ui-skill> 重做。
+
+**变体卡**：暖纸（amber / warm / standard / contours / standard / full）；主视觉：超大「猜推角」实心字标 + 空心 OSHI 字标 + 候选名单面板；页面类型：展示（开场）→ 阅读（答题、结果）。
+
+| 文件 | 说明 |
+|---|---|
+| `oshi.html` | **新增**。独立 endfield-ui 页面（不加载站点 theme.css）：开场 / 答题 / 猜 / 结果 / 未猜中 五个屏 |
+| `assets/css/oshi.css` | **新增**。页内布局与专用部件（模式块、选项、角色卡、回顾、候选按钮）；颜色/字体/基础部件全部来自 `endfield.css` 的 `--ef-*` |
+| `assets/css/endfield.css` + `assets/css/contours/*` | 从 endfield-ui skill 复制的套件（`ef-` 前缀，无冲突） |
+| `assets/fonts/Saira.ttf` + `Saira-OFL.txt` | 宽体可变字体（wdth 50–125 / wght 100–900，SIL OFL） |
+| `assets/data/oshi.json` | 87.5 KB：56 角色、87 题（7 常规 + 80 想象题）、每题 56 人档位与「?」标记、全部中文翻译 |
+| `assets/img/oshi/c00..c55.webp` | 56 个角色头像（从原作内嵌 base64 解出，约 481 KB） |
+| `assets/js/oshi.js` | 引擎 + 界面：`scaleVec / truth / likelihood / posterior / entropy / infoGain / nextQuestion / decide` 与原作逐条对应；`LIM` 控制 26/56 模式；`decide(..., "fan")` 只用想象题；`THETA 0.95 / MINQ 5 / MAXQ 30 / DK_MULT 0.45 / MAX_WRONG 3 / NEAR 0.8` |
+| `assets/img/oshi-cover.webp` | 760×428 封面（endfield 版式，含实乃里 / 遥 / 爱莉头像） |
+| `games.html` | 新增「猜推角」卡片（7 款游戏，位于世界跳跳之后） |
+| `assets/js/theme.js` | `PAGES` 加 `oshi.html`（03 / 猜推角 / OSHI）、映射 `oshi: "games"`、栏目副标 `03 / 07 款小游戏`；`v=6` → `v=7`（12 个 html） |
+| `changelog.html` | 新增 **v2.6 / 2026-12-23** 条目 |
+
+**与原作的差异（有意为之）**
+- 删除：みんなで対戦（联机对战）、推しランキング（排行榜）、Firebase 在线人数 / 学习上传（`learn()` 整段不移植，也不发任何网络请求）、音效；
+- 新增：中文界面（题目 / 选项 / 角色名全部翻译）、角色头像与结果卡、答题回顾、键盘 1–5 作答；
+- 算法参数与数据表原样保留，未改权重。
+
+**验证**：56 人模式全选「绝对是这样！」→ 第 7 题以 98% 猜中「初音ミク（无人世界）」并正确进入结果屏；
+26 人模式全选「绝对不像！」→ 第 24 题给出猜测，连续 3 次「不是 TA」后进入未猜中屏（9 位候选，点选可揭晓）；
+`games.html` 卡片与计数（7 款）正常，跳转正常；浅色 / 深色 / 390px 手机无横向溢出；全程 0 报错、无外部请求（只加载站内资源）。
+
+### 37. 猜推角：大家的回答计数（学习）+ 开关 + 隐私说明（2026-12-23）
+
+业主追加需求：把原作「答题结束后以计数形式上传答案，让模型越猜越准」也做出来，并要求页面有开关、另有隐私政策。
+
+**数据流**：`oshi.html` 一局结束（猜中 `guessYes` 或未猜中后点选推角 `pickOshi`）→ `learnPaths(c, answers)` 生成
+`c/<角色>/<题id>/<选项>` 列表（跳过「想不出来」与不适用的题）→ `POST http://<host>:8084/api/oshi/learn`。
+页面打开时 `GET /api/oshi/learn` 取回聚合计数，**在下一局开局前** `learn(raw)` 混进 `LK`（与原作一致，避免游戏中换题）。
+
+| 文件 | 改动 |
+|---|---|
+| `server/score_api.py` | 新增 `GET/POST /api/oshi/learn`：`oshi_learn.json` 存 `{c:{角色:{题id:{选项:次数}}}}`；校验 c 0–55 / a 0–4 / 87 个题 id 白名单 / 一局最多 40 条 / 单格上限 200000 / 每 IP 每分钟 8 次内存限流；**不存 IP**、只收 `paths` 字段；`CORS *` 沿用原实现 |
+| `assets/js/oshi.js` | 移植 `lgamma / tableWrong / learnWeight / learn / learnPaths`（LEARN_K 20 / CAP 0.5 / PW 0.1）；`teach()` 上传并回显「已加入统计（N 条）/ 已关闭 / 没连上」；`initLearn()` 读开关（`localStorage["oshi_learn_off"]`）与聚合计数；`start()` 应用待处理计数；`S.gid/S.sent` 保证一局只传一次 |
+| `oshi.html` | 开始页加「把这次的回答以计数形式用于改进题库」开关 + 「隐私说明 →」；开始页状态显示「已学 N 条 / 已关闭学习上传 / 暂无学习数据」；结果屏与未猜中屏加学习状态行；导语与页脚文案改为如实描述；`oshi.css?v=2`、`oshi.js?v=2` |
+| `assets/css/oshi.css` | 新增 `.oshi-optin / .oshi-check / .oshi-learnmsg / .oshi-doc`（隐私阅读页版式） |
+| `privacy.html` | **新增** endfield 阅读页：会收集什么 / 怎么用 / 怎么关闭 / 服务器与日志 / 联系 |
+| `.gitignore` | 加 `server/oshi_learn.json`（运行期计数，不入库） |
+
+**验证**
+- 接口：GET 空表 → POST 3 条 → GET 回显 3；非法路径（c=999 / 未知题 id）返回 400。
+- 前端：56 人模式全选「绝对是这样！」→ 第 13 题猜中 → 结果屏提示「已把这次回答以计数形式加入统计（13 条）」，服务端总数 3→16；26 人模式走到未猜中后点选推角 → 再 +19 条，总数 16→35。
+- 关闭开关：状态变「已关闭学习上传」，结果屏提示「已关闭……没有发送」，无 POST、计数不变；刷新后开关保持关闭。
+- 未开启阅读页：`privacy.html` 标题/正文正常，0 报错。
+- 测试计数已清空（`oshi_learn.json` 重置为 `{"c":{}}`）。
+
+### 38. 摸摸豪斯：新增「世界计划检定」外部小游戏（2026-12-26）
+
+业主给了 <https://spica.wiki/proseka/kentei/#/>（SPICA 的プロセカ検定），要求「写进摸摸豪斯」。
+该站 `frame-ancestors 'none'`，不能 iframe 内嵌，因此做成外部链接卡片（与《妖怪小巷的暑假》《世界计划试玩》一致，新标签页打开）。
+
+| 文件 | 改动 |
+|---|---|
+| `assets/img/kentei-cover.webp` | 新增封面（取自目标站 `img/ogp.*.jpg`，1200×630 → 760×399 WebP） |
+| `games.html` | `.game-grid` 在《世界计划试玩》之后新增卡片「世界计划检定」（30 题 / 26 角色 / 综合 400s、个人 300s）；计数 7 → **8 款游戏**；外部页面 callout 补上该站 |
+| `assets/js/theme.js` | 圆盘栏目副标 `03 / 07 款小游戏` → `03 / 08 款小游戏`（缓存版本 12 个 html 已同为 `theme.js?v=7`，无需再升） |
+| `changelog.html` | 新增 **v2.8 / 2026-12-26** 条目（合并服务端 v2.6 / v2.7 之后，作为最新一条） |
+
+**验证**：`games.html` 卡片顺序正确、封面 760×399 加载正常、链接 `_blank` + `rel=noopener`；1440×950 与 390×844 无横向滚动；0 报错、0 失败请求。
+
 ## 还没做的
 
 - ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）

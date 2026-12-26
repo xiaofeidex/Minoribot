@@ -9,7 +9,15 @@
     POST /api/scores  {"game": "flap", "name": "实乃里", "score": 23}
          → {"ok": true, "rank": 3, "scores": [...]}
 
-分数存在脚本同目录的 scores.json，最多保留每个游戏的前 100 名。
+    猜推角（oshi.html）的「大家学到的答案」：
+    GET  /api/oshi/learn
+         → {"ok": true, "c": {"10": {"f_eat": {"0": 3}}}, "cells": 1, "answers": 3}
+    POST /api/oshi/learn  {"paths": ["c/10/f_eat/0", ...]}
+         → {"ok": true, "added": 3, "cells": ..., "answers": ...}
+        只接受「角色编号 / 题目 id / 选项编号」的 +1，拒收其它字段；不记录 IP。
+
+分数存在脚本同目录的 scores.json，最多保留每个游戏的前 100 名；
+猜推角的计数存在 oshi_learn.json（只有计数，没有个人信息）。
 """
 
 import argparse
@@ -28,6 +36,102 @@ KEEP_TOP = 100
 MAX_NAME = 12
 GAMES = {"flap", "doudizhu", "gomoku"}
 MAX_SCORE = {"flap": 9999, "doudizhu": 9999, "gomoku": 999}
+
+# ---- 猜推角：大家学到的答案（计数） ----
+OSHI_STORE = os.path.join(HERE, "oshi_learn.json")
+OSHI_CHARS = 56
+OSHI_MAX_PER_REQ = 40          # 一局最多 30 题，留点余量
+OSHI_CELL_CAP = 200000         # 单个计数格子的上限，防刷
+OSHI_RATE_WINDOW = 60          # 每个 IP 的限流窗口（秒）
+OSHI_RATE_MAX = 8              # 窗口内最多提交次数
+OSHI_QIDS = {
+    "loud", "sport", "craft", "spot", "kind", "tennen", "effort",
+    "f_eat", "f_island", "f_ghost", "f_late", "f_prank", "f_class", "f_fight",
+    "f_cry", "f_spend", "f_liar", "f_mess", "f_villain", "f_hero", "f_blush",
+    "f_solo", "f_sore", "f_hw", "f_after", "f_nap", "f_exam", "f_tsukkomi",
+    "f_tsun", "f_hot", "f_adult", "f_mystery", "f_stream", "f_otaku",
+    "f_regret", "f_lead", "f_trend", "f_cool", "f_sweet", "f_frill",
+    "f_dark", "f_wafuku", "f_prince", "f_princess", "f_museum", "f_machine",
+    "f_alone", "f_serious", "f_gap", "f_cat", "f_dog", "f_care", "f_friend",
+    "f_surprise", "f_karaoke", "f_santa", "f_coaster", "f_snow", "f_invis",
+    "f_qangry", "f_praise", "f_blurt", "f_deadpan", "f_plan", "f_pet",
+    "f_arcade", "f_zombie", "f_tameguchi", "f_worry", "f_pushover",
+    "f_indecisive", "f_idolfan", "f_fancy", "f_stagefright", "f_blunt",
+    "f_tongue", "f_lonely", "f_temper", "f_curt", "f_notice", "f_advice",
+    "f_allround", "f_picky", "f_swing", "f_swung", "f_insecure", "f_cute",
+}
+_OSHI_HITS = {}                # ip -> [时间戳, ...]，只存在内存里
+
+
+def load_oshi():
+    """读计数表 {"c": {"<角色>": {"<题目>": {"<选项>": 次数}}}}。"""
+    if not os.path.exists(OSHI_STORE):
+        return {"c": {}}
+    try:
+        with open(OSHI_STORE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("c"), dict):
+            return {"c": data["c"]}
+    except (OSError, json.JSONDecodeError):
+        pass
+    return {"c": {}}
+
+
+def save_oshi(data):
+    tmp = OSHI_STORE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, OSHI_STORE)
+
+
+def oshi_totals(data):
+    cells = 0
+    answers = 0
+    for by_q in data.get("c", {}).values():
+        for by_a in by_q.values():
+            for n in by_a.values():
+                cells += 1
+                answers += n
+    return cells, answers
+
+
+def clean_oshi_paths(raw):
+    """把 ["c/10/f_eat/0", ...] 校验成 (c, qid, a) 三元组；不合法的丢掉。"""
+    out = []
+    seen = set()
+    if not isinstance(raw, list):
+        return out
+    for item in raw[:OSHI_MAX_PER_REQ]:
+        if not isinstance(item, str):
+            continue
+        parts = item.strip().split("/")
+        if len(parts) != 4 or parts[0] != "c":
+            continue
+        try:
+            c = int(parts[1])
+            a = int(parts[3])
+        except ValueError:
+            continue
+        qid = parts[2]
+        if not (0 <= c < OSHI_CHARS) or not (0 <= a < 5) or qid not in OSHI_QIDS:
+            continue
+        key = (c, qid, a)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(key)
+    return out
+
+
+def oshi_rate_ok(ip, now):
+    """每个 IP 每分钟最多 OSHI_RATE_MAX 次提交；只做内存限流，不落盘。"""
+    hits = [t for t in _OSHI_HITS.get(ip, []) if now - t < OSHI_RATE_WINDOW]
+    if len(hits) >= OSHI_RATE_MAX:
+        _OSHI_HITS[ip] = hits
+        return False
+    hits.append(now)
+    _OSHI_HITS[ip] = hits
+    return True
 
 
 def load_all():
@@ -141,7 +245,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
-        if parsed.path.rstrip("/") != "/api/scores":
+        path = parsed.path.rstrip("/")
+        if path == "/api/oshi/learn":
+            with LOCK:
+                data = load_oshi()
+            cells, answers = oshi_totals(data)
+            self._json(200, {"ok": True, "c": data["c"], "cells": cells, "answers": answers})
+            return
+        if path != "/api/scores":
             self._json(404, {"error": "not found"})
             return
         qs = parse_qs(parsed.query)
@@ -157,9 +268,36 @@ class Handler(BaseHTTPRequestHandler):
             data = load_all()
         self._json(200, {"scores": public_rows(top_scores(data, game, limit))})
 
+    def _oshi_learn(self, payload):
+        """收一局「猜推角」的答案计数：只加 +1，不存 IP，不存其它字段。"""
+        if not isinstance(payload, dict):
+            self._json(400, {"error": "请求格式不对"})
+            return
+        paths = clean_oshi_paths(payload.get("paths"))
+        if not paths:
+            self._json(400, {"error": "没有可记录的答案"})
+            return
+        ip = self.client_address[0] if self.client_address else ""
+        now = int(time.time())
+        if not oshi_rate_ok(ip, now):
+            self._json(429, {"error": "提交太频繁，请稍后再试"})
+            return
+        with LOCK:
+            data = load_oshi()
+            by_c = data["c"]
+            for c, qid, a in paths:
+                by_q = by_c.setdefault(str(c), {})
+                by_a = by_q.setdefault(qid, {})
+                ak = str(a)
+                by_a[ak] = min(OSHI_CELL_CAP, int(by_a.get(ak, 0)) + 1)
+            save_oshi(data)
+            cells, answers = oshi_totals(data)
+        self._json(200, {"ok": True, "added": len(paths), "cells": cells, "answers": answers})
+
     def do_POST(self):
         parsed = urlparse(self.path)
-        if parsed.path.rstrip("/") != "/api/scores":
+        path = parsed.path.rstrip("/")
+        if path not in ("/api/scores", "/api/oshi/learn"):
             self._json(404, {"error": "not found"})
             return
         try:
@@ -167,6 +305,10 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length) or b"{}")
         except (ValueError, json.JSONDecodeError):
             self._json(400, {"error": "请求格式不对"})
+            return
+
+        if path == "/api/oshi/learn":
+            self._oshi_learn(payload)
             return
 
         game = str(payload.get("game") or "flap")
@@ -226,6 +368,7 @@ def main():
     print(" 花花Bot · 小游戏成绩服务", flush=True)
     print(f" 监听：http://{args.host}:{args.port}", flush=True)
     print(f" 存档：{STORE}", flush=True)
+    print(f" 猜推角计数：{OSHI_STORE}", flush=True)
     print("=" * 46, flush=True)
     try:
         srv.serve_forever()

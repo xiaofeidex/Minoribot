@@ -21,3 +21,6 @@ docs/*.png
 
 # ---- 服务运行期产物 ----
 server/logs/
+
+# ---- 猜推角的学习计数（运行期数据）----
+server/oshi_learn.json

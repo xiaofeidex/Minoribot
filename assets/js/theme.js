@@ -21,6 +21,7 @@
     "doudizhu.html": { no: "03", name: "斗地主", en: "DOU DIZHU" },
     "ktv.html": { no: "02", name: "KTV 歌词", en: "KTV" },
     "hop.html": { no: "03", name: "世界跳跳", en: "HOP" },
+    "oshi.html": { no: "03", name: "猜推角", en: "OSHI" },
     "changelog.html": { no: "04", name: "更新日志", en: "CHANGELOG" }
   };
 
@@ -30,7 +31,7 @@
     var map = {
       index: "home", songs: "songs", games: "games", changelog: "log",
       display: "display", help: "help", ktv: "songs", "gomoku": "games",
-      "gomoku-online": "games", flap: "games", doudizhu: "games", hop: "games"
+      "gomoku-online": "games", flap: "games", doudizhu: "games", hop: "games", oshi: "games"
     };
     return map[key] || "home";
   }
@@ -138,7 +139,7 @@
   var SECTIONS = [
     { id: "home",    no: "01", name: "首页",     en: "HOME",      href: "index.html",    sub: "01 / 花里实乃里",   icon: ICONS.cube },
     { id: "songs",   no: "02", name: "歌曲一览", en: "SONGS",     href: "songs.html",    sub: "02 / 741 首全曲库", icon: ICONS.music },
-    { id: "games",   no: "03", name: "摸摸豪斯", en: "GAMES",     href: "games.html",    sub: "03 / 05 款小游戏",  icon: ICONS.gamepad },
+    { id: "games",   no: "03", name: "摸摸豪斯", en: "GAMES",     href: "games.html",    sub: "03 / 08 款小游戏",  icon: ICONS.gamepad },
     { id: "log",     no: "04", name: "更新日志", en: "CHANGELOG", href: "changelog.html", sub: "04 / 版本记录",    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>' },
     { id: "display", no: "05", name: "效果展示", en: "DISPLAY",   href: "display.html",  sub: "05 / 效果预览",     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>' },
     { id: "help",    no: "06", name: "使用帮助", en: "HELP",      href: "help.html",     sub: "06 / 使用文档",     icon: ICONS.book }

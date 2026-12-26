@@ -1,0 +1,106 @@
+<!doctype html>
+<!--
+  隐私说明 · 猜推角（endfield-ui 阅读页）
+  变体同 oshi.html：暖纸（amber / warm / standard / contours / standard / full）
+-->
+<html lang="zh-CN" data-ef-accent="amber" data-ef-paper="warm" data-ef-cut="standard" data-ef-ground="contours" data-ef-density="standard" data-ef-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隐私说明 · 猜推角 | 花花Bot</title>
+<meta name="description" content="猜推角的隐私说明：只在允许时上传「哪题怎么答 + 最终推角」的计数，不收集姓名、IP 等个人信息；可随时在开始页关闭。">
+<meta name="theme-color" content="#f3f1ea">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("hh-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="assets/css/endfield.css?v=1">
+<link rel="stylesheet" href="assets/css/oshi.css?v=2">
+</head>
+<body class="ef ef-contours">
+<div class="ef-tri" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="oshi-top">
+  <a class="oshi-brand" href="games.html">
+    <span class="oshi-brand__mark" aria-hidden="true">//</span>
+    <span class="oshi-brand__name">花花Bot</span>
+    <span class="oshi-brand__sub">OSHI GUESS</span>
+  </a>
+  <span class="oshi-top__spacer"></span>
+  <nav class="oshi-top__nav" aria-label="页面导航">
+    <a href="oshi.html">猜推角</a>
+    <a href="games.html">摸摸豪斯</a>
+    <a href="index.html">首页</a>
+  </nav>
+  <button class="ef-btn small" id="theme-btn" type="button" aria-label="切换深浅主题">深浅</button>
+</header>
+
+<main class="oshi-main">
+  <article class="oshi-doc">
+    <p class="ef-eyebrow">// PRIVACY</p>
+    <h1>隐私说明</h1>
+    <p class="oshi-doc__meta ef-field">最后更新：2026.12.23 │ 仅适用于「猜推角」页面（oshi.html）</p>
+
+    <p>这一页说明「猜推角」会收集什么、怎么用、怎么关闭。花花Bot 的其他页面不收集任何个人数据。</p>
+
+    <h2>// 会收集什么</h2>
+    <ul>
+      <li>只有当你在开始页<b>没有取消勾选</b>「把这次的回答以计数形式用于改进题库」、并且<b>一局结束</b>（猜中，或没猜中后点选了自己的推角）时，才会向本站服务器上传以下两项，全部以 <b>+1 计数</b>的形式累加：
+        <ul>
+          <li>你最终确认的推角：1 个角色编号（0–55）；</li>
+          <li>这一局每道题你选的选项：题号 + 选项编号（答「想不出来」的题不发送）。</li>
+        </ul>
+      </li>
+      <li>不会上传：姓名、QQ 号、邮箱、IP 地址、设备信息、浏览器指纹、时间戳，也不会上传任何你输入的文字（本页没有输入框）。</li>
+      <li>不使用 Cookie、不使用 Google Analytics 等第三方统计、不接广告；字体、脚本、图标全部在站内自托管，不加载第三方资源。</li>
+    </ul>
+
+    <h2>// 怎么用</h2>
+    <ul>
+      <li>所有玩家的计数合在一起，只用于一件事：把「题目 × 角色」的概率表按大家的实际回答做一点微调，让游戏猜得更准。算法与原作一致——计数少时几乎不动原表，最多只占 50% 权重，且每个格子有上限，不会被少数人带偏。</li>
+      <li>不展示原始记录，不关联任何个人；页面上只显示一个聚合后的总数（开始页的「已学 N 条」）。</li>
+      <li>计数存在本站服务器的 <code>oshi_learn.json</code> 里，内容只有「角色 / 题目 / 选项 → 次数」。</li>
+    </ul>
+
+    <h2>// 怎么关闭</h2>
+    <ul>
+      <li>在开始页取消勾选「把这次的回答以计数形式用于改进题库」即可。这个设置保存在你自己的浏览器里，关闭后该局的答案不会发送，游戏本身不受影响，也可以随时重新勾选。</li>
+      <li>清除浏览器站点数据会把开关恢复为默认（开启）。</li>
+    </ul>
+
+    <h2>// 服务器与日志</h2>
+    <ul>
+      <li>本站托管在自建服务器上（IIS）。和任何网站一样，Web 服务器会记录访问日志（含 IP、访问时间、请求地址），用于运维与防滥用；这些日志不会与游戏计数关联，也不会用于其他目的。</li>
+      <li>为了避免刷计数，提交接口在内存中按 IP 做了限流（每个 IP 每分钟最多 8 次），不落盘、不长期保存。</li>
+    </ul>
+
+    <h2>// 联系</h2>
+    <p>对隐私有疑问，可以在群里找 Bot 主，或直接回复群里的公告。</p>
+
+    <hr>
+    <p class="oshi-doc__back">
+      <a href="oshi.html">← 回到猜推角</a> │ <a href="games.html">摸摸豪斯</a> │ <a href="index.html">花花Bot 首页</a>
+    </p>
+  </article>
+</main>
+
+<footer class="oshi-foot">
+  <b>// MINORIBOT</b>
+  <span>本地计算；仅在允许时上传匿名计数</span>
+  <a href="oshi.html">猜推角</a>
+  <a href="games.html">← 摸摸豪斯</a>
+  <a href="index.html">花花Bot 首页</a>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById("theme-btn");
+  if (!btn) return;
+  btn.addEventListener("click", function () {
+    var cur = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("hh-theme", next); localStorage.setItem("theme", next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

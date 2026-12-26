@@ -1,0 +1,1020 @@
+/* ==========================================================================
+   猜推角 · 花花Bot × 终末地风味（endfield-ui）
+   --------------------------------------------------------------------------
+   变体卡：暖纸（amber / warm / standard / contours / standard / full）
+   主视觉：超大「猜推角」实心字标 + 空心 OSHI 字标 + 候选名单面板
+   页面类型：展示（开场）→ 阅读（答题、结果）
+   只写布局与页内专用部件；颜色、字体、按钮全部来自 endfield.css 的 --ef-*。
+   ========================================================================== */
+
+/* ---------- 字体：Saira（宽体可变）+ FieldSC（思源黑体子集） ---------- */
+@font-face {
+  font-family: "Saira";
+  src: url("../fonts/Saira.ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "FieldSC";
+  src: url("../fonts/field-sc.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ef-font-ui: "Saira", "FieldSC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ef-font-text: "FieldSC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --oshi-w: min(1140px, calc(100% - 2 * var(--ef-pad)));
+}
+
+/* ---------- 顶栏 ---------- */
+.oshi-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: calc(0.85rem + env(safe-area-inset-top, 0px)) var(--ef-pad) 0.85rem;
+  border-bottom: 1px solid var(--ef-rule);
+}
+.oshi-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+  color: var(--ef-ink);
+}
+.oshi-brand__mark {
+  font-family: var(--ef-font-ui);
+  font-size: 0.82rem;
+  font-stretch: var(--ef-wider);
+  font-weight: 800;
+  color: var(--ef-signal);
+  background: var(--ef-ink);
+  padding: 0.1rem 0.4rem;
+  letter-spacing: 0.06em;
+}
+.oshi-brand__name {
+  font-family: var(--ef-font-text);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.oshi-brand__sub {
+  font-family: var(--ef-font-ui);
+  font-size: 0.68rem;
+  font-stretch: var(--ef-wider);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ef-ink-2);
+  white-space: nowrap;
+}
+.oshi-top__spacer {
+  flex: 1;
+}
+.oshi-top__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.oshi-top__nav a {
+  padding: 0.4rem 0.6rem;
+  font-family: var(--ef-font-text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ef-ink-2);
+  white-space: nowrap;
+}
+.oshi-top__nav a:hover,
+.oshi-top__nav a:focus-visible {
+  color: var(--ef-ink);
+  background: var(--ef-chip);
+}
+
+/* 页脚吸底 */
+body.ef {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* ---------- 主体 ---------- */
+.oshi-main {
+  flex: 1;
+  width: var(--oshi-w);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(2rem, 5vw, 4rem);
+}
+.scr[hidden] {
+  display: none;
+}
+
+/* ---------- 开场（展示） ---------- */
+.oshi-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--ef-rule);
+}
+.oshi-meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  color: var(--ef-ink-2);
+}
+.oshi-meta > span + span::before {
+  content: "/";
+  margin: 0 0.7em;
+  color: var(--ef-rule);
+}
+.oshi-meta b {
+  font-weight: 700;
+  color: var(--ef-ink);
+}
+.oshi-wordmark {
+  display: flex;
+  flex-direction: column;
+  margin: 0.2rem 0 0;
+  line-height: 0.86;
+}
+.oshi-wm-solid {
+  font-family: var(--ef-font-text);
+  font-size: clamp(3.3rem, 10.4vw, 7.6rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  color: var(--ef-ink);
+}
+.oshi-wm-hollow {
+  font-family: var(--ef-font-ui);
+  font-size: clamp(3.7rem, 11.4vw, 8.6rem);
+  font-stretch: var(--ef-wider);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: 0.005em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ef-ink);
+  margin-top: 0.06em;
+  user-select: none;
+}
+.oshi-claim {
+  margin: 1.15rem 0 0;
+  font-family: var(--ef-font-text);
+  font-size: clamp(1rem, 1.5vw, 1.28rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+.oshi-lede {
+  max-width: 34rem;
+  margin: 0.9rem 0 1.5rem;
+  font-family: var(--ef-font-text);
+  font-size: 0.96rem;
+  line-height: 1.85;
+  color: var(--ef-ink-2);
+}
+
+/* 模式按钮：切角 = 可点；hover 时黄从左擦入 */
+.oshi-modes {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 31rem;
+  margin: 0 0 1rem;
+}
+.oshi-mode {
+  --fill: var(--ef-panel);
+  --wipe: var(--ef-signal);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.8rem 1.5rem 0.8rem 0.85rem;
+  border: 0;
+  background: var(--fill);
+  color: var(--ef-ink);
+  text-align: left;
+  font-family: var(--ef-font-text);
+  cursor: pointer;
+  -webkit-mask: linear-gradient(-45deg, transparent calc(0.62rem * var(--ef-cut-k)), #000 calc(0.62rem * var(--ef-cut-k) + 0.5px));
+  mask: linear-gradient(-45deg, transparent calc(0.62rem * var(--ef-cut-k)), #000 calc(0.62rem * var(--ef-cut-k) + 0.5px));
+  box-shadow: inset 0 0 0 1px var(--ef-ink);
+  transition: color 0.12s 0.05s;
+}
+.oshi-mode::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wipe);
+  transform: translateX(-101%);
+  transition: transform 0.28s var(--ef-mech);
+}
+.oshi-mode:hover::before,
+.oshi-mode:focus-visible::before {
+  transform: none;
+}
+.oshi-mode:hover,
+.oshi-mode:focus-visible {
+  color: var(--ef-on-signal);
+}
+.oshi-mode:active {
+  transform: translateY(1px) scale(0.995);
+}
+.oshi-mode--primary {
+  --fill: var(--ef-ink);
+  color: var(--ef-panel);
+}
+.oshi-mode--primary:hover,
+.oshi-mode--primary:focus-visible {
+  color: var(--ef-on-signal);
+}
+.oshi-mode__no {
+  flex: none;
+  width: 2.9rem;
+  text-align: center;
+  font-family: var(--ef-font-ui);
+  font-size: 1.85rem;
+  font-stretch: var(--ef-wider);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.oshi-mode__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.oshi-mode__txt b {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.oshi-mode__txt small {
+  font-family: var(--ef-font-text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  opacity: 0.72;
+}
+.oshi-mode__go {
+  margin-left: auto;
+  font-family: var(--ef-font-ui);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.oshi-tip {
+  margin: 0.2rem 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ef-ink-2);
+}
+
+/* 右栏：候选名单 + 答题尺 */
+.oshi-side {
+  display: grid;
+  gap: 0.9rem;
+}
+.oshi-side .ef-panel {
+  padding: 1rem 1.1rem 1.05rem;
+}
+.oshi-side .ef-eyebrow {
+  margin: 0 0 0.25rem;
+}
+.oshi-roster__total {
+  margin: 0 0 0.55rem;
+  font-family: var(--ef-font-text);
+  font-size: 1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.oshi-roster__total b {
+  font-family: var(--ef-font-ui);
+  font-size: 2.5rem;
+  font-stretch: var(--ef-wider);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.oshi-roster__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ef-rule);
+}
+.oshi-roster__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--ef-rule);
+  font-family: var(--ef-font-text);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.oshi-roster__list i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--c, var(--ef-ink));
+}
+.oshi-roster__list b {
+  margin-left: auto;
+  font-family: var(--ef-font-ui);
+  font-size: 0.88rem;
+  font-stretch: var(--ef-wide);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.oshi-roster__note {
+  margin: 0.55rem 0 0;
+  line-height: 1.6;
+}
+.oshi-scale__list {
+  list-style: none;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ef-rule);
+}
+.oshi-scale__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding: 0.36rem 0;
+  border-bottom: 1px solid var(--ef-rule);
+  font-family: var(--ef-font-text);
+  font-size: 0.84rem;
+}
+.oshi-scale__list li b {
+  flex: none;
+  width: 1.5em;
+  font-family: var(--ef-font-ui);
+  font-size: 0.7rem;
+  font-stretch: var(--ef-wide);
+  font-weight: 700;
+  color: var(--ef-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.oshi-scale__list li.is-skip {
+  color: var(--ef-ink-2);
+}
+
+/* 三步说明 */
+.oshi-how {
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.oshi-how .ef-eyebrow {
+  margin: 0 0 0.2rem;
+}
+.oshi-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ef-rule);
+}
+.oshi-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--ef-rule);
+}
+.oshi-step .ef-tag {
+  flex: none;
+}
+.oshi-step b {
+  flex: none;
+  width: 8.5em;
+  font-family: var(--ef-font-text);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ef-ink);
+}
+.oshi-step span.ef-read {
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--ef-ink-2);
+}
+
+/* ---------- 答题屏 ---------- */
+.oshi-qhead {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--ef-rule);
+  margin-bottom: clamp(1.2rem, 3vw, 2.4rem);
+}
+.oshi-qmeta {
+  flex: 1;
+  min-width: 0;
+}
+.oshi-qmeta .ef-eyebrow {
+  margin: 0;
+}
+.oshi-qmeta .ef-field {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.2rem 0 0;
+  color: var(--ef-ink-2);
+}
+.oshi-qmeta .ef-field > span + span::before {
+  content: "│";
+  margin: 0 0.6em;
+  color: var(--ef-rule);
+}
+.oshi-qmeta .ef-field b {
+  color: var(--ef-ink);
+  font-weight: 700;
+}
+.oshi-progress {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+.oshi-progress .ef-field b {
+  color: var(--ef-ink);
+  font-weight: 700;
+}
+.oshi-bar {
+  display: block;
+  width: clamp(84px, 13vw, 172px);
+  height: 3px;
+  background: var(--ef-chip);
+}
+.oshi-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--ef-trace);
+  transition: width 0.28s var(--ef-mech);
+}
+.oshi-qtext {
+  max-width: 44rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--ef-font-text);
+  font-size: clamp(1.5rem, 3.2vw, 2.35rem);
+  font-weight: 900;
+  line-height: 1.36;
+  letter-spacing: -0.02em;
+  color: var(--ef-ink);
+}
+.oshi-qtext:focus {
+  outline: none;
+}
+.oshi-qhint {
+  margin: 0 0 clamp(1.1rem, 2.6vw, 1.9rem);
+}
+.oshi-opts {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 46rem;
+}
+.oshi-opt {
+  --fill: var(--ef-panel);
+  --wipe: var(--ef-signal);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.82rem 1.7rem 0.82rem 0.95rem;
+  border: 0;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--ef-ink);
+  color: var(--ef-ink);
+  text-align: left;
+  font-family: var(--ef-font-text);
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-mask: linear-gradient(-45deg, transparent calc(0.68rem * var(--ef-cut-k)), #000 calc(0.68rem * var(--ef-cut-k) + 0.5px));
+  mask: linear-gradient(-45deg, transparent calc(0.68rem * var(--ef-cut-k)), #000 calc(0.68rem * var(--ef-cut-k) + 0.5px));
+  transition: color 0.12s 0.05s;
+}
+.oshi-opt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wipe);
+  transform: translateX(-101%);
+  transition: transform 0.28s var(--ef-mech);
+}
+.oshi-opt:hover::before,
+.oshi-opt:focus-visible::before {
+  transform: none;
+}
+.oshi-opt:hover,
+.oshi-opt:focus-visible {
+  color: var(--ef-on-signal);
+}
+.oshi-opt:active {
+  transform: translateY(1px) scale(0.995);
+}
+.oshi-opt > b {
+  flex: none;
+  width: 2em;
+  font-family: var(--ef-font-ui);
+  font-size: 0.74rem;
+  font-stretch: var(--ef-wider);
+  font-weight: 700;
+  color: var(--ef-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.oshi-opt:hover > b,
+.oshi-opt:focus-visible > b {
+  color: var(--ef-on-signal);
+}
+.oshi-qfoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+.oshi-qfoot .ef-btn {
+  padding: 0.5rem 1.3rem 0.5rem 0.9rem;
+}
+
+/* ---------- 角色卡（猜 / 结果 共用） ---------- */
+.oshi-char {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 1.8rem);
+  max-width: 46rem;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border: 1px solid var(--ef-rule);
+  background: var(--ef-panel);
+}
+.oshi-char::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--chc, var(--ef-ink));
+}
+.oshi-char__icon {
+  flex: none;
+  width: clamp(86px, 11vw, 128px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--ef-chip);
+  overflow: hidden;
+}
+.oshi-char__icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.oshi-char__info {
+  min-width: 0;
+}
+.oshi-char__info .ef-eyebrow {
+  margin: 0;
+}
+.oshi-char__name {
+  margin: 0.15rem 0 0;
+  font-family: var(--ef-font-text);
+  font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--ef-ink);
+}
+.oshi-char__zh {
+  margin: 0.2rem 0 0;
+  font-family: var(--ef-font-text);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ef-ink-2);
+}
+
+/* ---------- 猜屏 ---------- */
+.oshi-guess {
+  max-width: 52rem;
+}
+.oshi-guess__say {
+  margin: 0.3rem 0 1.2rem;
+  font-family: var(--ef-font-text);
+  font-size: clamp(1.12rem, 2vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--ef-ink);
+}
+.oshi-guess__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0;
+  margin: 0.9rem 0 0;
+}
+.oshi-guess__facts > span + span::before {
+  content: "│";
+  margin: 0 0.7em;
+  color: var(--ef-rule);
+}
+.oshi-guess__actions {
+  margin-top: 1.3rem;
+}
+
+/* ---------- 结果屏 ---------- */
+.oshi-win {
+  max-width: 52rem;
+}
+.oshi-win__title {
+  margin: 0.2rem 0 1.1rem;
+  font-family: var(--ef-font-text);
+  font-size: clamp(2.2rem, 5.4vw, 4rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  color: var(--ef-ink);
+}
+.oshi-win__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0;
+  margin: 1rem 0 0;
+}
+.oshi-win__stats > span + span::before {
+  content: "│";
+  margin: 0 0.7em;
+  color: var(--ef-rule);
+}
+.oshi-win__stats b {
+  color: var(--ef-ink);
+  font-weight: 700;
+}
+.oshi-recap {
+  margin: 1.2rem 0 0;
+  border-top: 1px solid var(--ef-rule);
+}
+.oshi-recap summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.65rem 0;
+  user-select: none;
+}
+.oshi-recap summary::-webkit-details-marker {
+  display: none;
+}
+.oshi-recap summary::marker {
+  content: "";
+}
+.oshi-recap summary::before {
+  content: "+ ";
+  font-family: var(--ef-font-ui);
+}
+.oshi-recap[open] summary::before {
+  content: "− ";
+}
+.oshi-recap__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.4rem;
+}
+.oshi-recap__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.36rem 0;
+  border-top: 1px solid var(--ef-rule);
+  font-family: var(--ef-font-text);
+  font-size: 0.84rem;
+}
+.oshi-recap__list li > b {
+  flex: none;
+  width: 2em;
+  font-family: var(--ef-font-ui);
+  font-size: 0.68rem;
+  font-stretch: var(--ef-wide);
+  font-weight: 700;
+  color: var(--ef-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.oshi-recap__list li > span:first-of-type {
+  color: var(--ef-ink-2);
+}
+.oshi-recap__list li > span:last-of-type {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--ef-ink);
+}
+.oshi-win .ef-actions {
+  margin-top: 1.3rem;
+}
+
+/* ---------- 未猜中屏 ---------- */
+.oshi-lose {
+  max-width: 56rem;
+}
+.oshi-lose__title {
+  margin: 0.2rem 0 0.6rem;
+  font-family: var(--ef-font-text);
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--ef-ink);
+}
+.oshi-lose .oshi-lede {
+  margin: 0.4rem 0 1.1rem;
+}
+.oshi-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.2rem;
+}
+.oshi-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 1.05rem 0.32rem 0.35rem;
+  border: 1px solid var(--ef-rule);
+  background: var(--ef-panel);
+  color: var(--ef-ink);
+  font-family: var(--ef-font-text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-mask: linear-gradient(-45deg, transparent calc(0.42rem * var(--ef-cut-k)), #000 calc(0.42rem * var(--ef-cut-k) + 0.5px));
+  mask: linear-gradient(-45deg, transparent calc(0.42rem * var(--ef-cut-k)), #000 calc(0.42rem * var(--ef-cut-k) + 0.5px));
+}
+.oshi-pick img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+}
+.oshi-pick:hover,
+.oshi-pick:focus-visible {
+  background: var(--ef-signal);
+  border-color: var(--ef-ink);
+  color: var(--ef-on-signal);
+}
+.oshi-pick[aria-pressed="true"] {
+  background: var(--ef-ink);
+  border-color: var(--ef-ink);
+  color: var(--ef-panel);
+}
+.oshi-lose__done {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--ef-ink);
+  background: var(--ef-panel);
+  font-family: var(--ef-font-text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.oshi-lose__done b {
+  color: var(--ef-ink);
+}
+.oshi-lose .ef-actions {
+  margin-top: 0.4rem;
+}
+
+/* ---------- 页脚 ---------- */
+.oshi-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.4rem;
+  padding: 1rem var(--ef-pad) calc(1.4rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--ef-rule);
+  font-family: var(--ef-font-text);
+  font-size: 0.78rem;
+  color: var(--ef-ink-2);
+}
+.oshi-foot b {
+  font-family: var(--ef-font-ui);
+  font-stretch: var(--ef-wide);
+  font-weight: 700;
+  color: var(--ef-ink);
+  letter-spacing: 0.04em;
+}
+.oshi-foot a {
+  color: var(--ef-ink);
+  font-weight: 700;
+}
+.oshi-foot a:hover {
+  background: var(--ef-signal);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .oshi-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oshi-step {
+    flex-wrap: wrap;
+  }
+  .oshi-step b {
+    width: auto;
+  }
+}
+@media (max-width: 640px) {
+  .oshi-top {
+    gap: 0.5rem;
+  }
+  .oshi-brand__sub {
+    display: none;
+  }
+  .oshi-top__nav a {
+    padding: 0.4rem 0.45rem;
+    font-size: 0.8rem;
+  }
+  .oshi-qhead {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .oshi-progress {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+  }
+  .oshi-bar {
+    flex: 1;
+    width: auto;
+  }
+  .oshi-char {
+    align-items: flex-start;
+  }
+  .oshi-mode__no {
+    width: 2.4rem;
+    font-size: 1.5rem;
+  }
+  .oshi-step .ef-tag {
+    order: 0;
+  }
+}
+
+/* 触屏：主要按钮静止就是黄底（endfield 规则） */
+@media (hover: none) {
+  .oshi-mode--primary {
+    --fill: var(--ef-signal);
+    color: var(--ef-on-signal);
+  }
+  .oshi-mode--primary::before {
+    background: color-mix(in srgb, var(--ef-signal), #000 12%);
+  }
+}
+
+/* ---------- 学习开关 / 隐私链接 / 状态提示 ---------- */
+.oshi-optin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  max-width: 31rem;
+  margin: 0 0 0.75rem;
+}
+.oshi-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  cursor: pointer;
+  font-family: var(--ef-font-text);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ef-ink-2);
+}
+.oshi-check input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--ef-ink);
+  background: var(--ef-panel);
+  cursor: pointer;
+  position: relative;
+}
+.oshi-check input:checked {
+  background: var(--ef-signal);
+}
+.oshi-check input:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 8px;
+  border: solid var(--ef-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+.oshi-check input:focus-visible {
+  outline: 2px solid var(--ef-ink);
+  outline-offset: 2px;
+}
+.oshi-optin__more {
+  font-family: var(--ef-font-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ef-ink);
+  box-shadow: inset 0 -6px var(--ef-signal);
+}
+.oshi-optin__more:hover {
+  background: var(--ef-signal);
+}
+.oshi-learnmsg {
+  margin: 0.9rem 0 0;
+  font-family: var(--ef-font-text);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--ef-ink-2);
+}
+.oshi-learnmsg:empty {
+  display: none;
+}
+
+/* ---------- 隐私说明（阅读页） ---------- */
+.oshi-doc {
+  max-width: 44rem;
+}
+.oshi-doc h1 {
+  margin: 0.2rem 0 0.4rem;
+  font-family: var(--ef-font-text);
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--ef-ink);
+}
+.oshi-doc__meta {
+  margin: 0 0 1.4rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--ef-rule);
+}
+.oshi-doc h2 {
+  margin: 1.7rem 0 0.5rem;
+  font-family: var(--ef-font-text);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--ef-ink);
+}
+.oshi-doc p,
+.oshi-doc li {
+  font-family: var(--ef-font-text);
+  font-size: 0.92rem;
+  line-height: 1.9;
+  color: var(--ef-ink-2);
+}
+.oshi-doc p {
+  margin: 0.5rem 0;
+}
+.oshi-doc ul {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 1.25em;
+}
+.oshi-doc li {
+  margin: 0.3rem 0;
+}
+.oshi-doc li > ul {
+  margin: 0.25rem 0 0.3rem;
+}
+.oshi-doc b,
+.oshi-doc strong {
+  color: var(--ef-ink);
+}
+.oshi-doc code {
+  font-family: var(--ef-font-mono);
+  font-size: 0.84em;
+  padding: 0.1em 0.35em;
+  background: var(--ef-chip);
+  color: var(--ef-ink);
+}
+.oshi-doc a {
+  color: var(--ef-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -6px var(--ef-signal);
+}
+.oshi-doc hr {
+  margin: 1.8rem 0 1rem;
+  border: 0;
+  border-top: 1px solid var(--ef-rule);
+}
+.oshi-doc__back {
+  font-size: 0.84rem;
+}

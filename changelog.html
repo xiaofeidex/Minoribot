@@ -64,6 +64,40 @@
   <div class="container">
     <div class="timeline">
       <article class="tl-item tl-item--current reveal">
+        <span class="tl-date">2026-12-26<span class="tl-tag">v2.8</span></span>
+        <h3>摸摸豪斯新增「世界计划检定」</h3>
+        <ul>
+          <li>新增外部小游戏 <b>世界计划检定</b>（SPICA 的プロセカ検定）：从卡牌、乐曲与剧情里出 30 道题。</li>
+          <li>综合检定限时 400 秒，26 位角色各有 300 秒的专场检定；点击卡片在新标签页打开。</li>
+          <li>摸摸豪斯计数更新为 <b>8 款游戏</b>，圆盘导航的栏目说明同步为 8 款。</li>
+        </ul>
+      </article>
+
+      <article class="tl-item reveal">
+                <span class="tl-date">2026-12-23<span class="tl-tag">v2.7</span></span>
+        <h3>猜推角：大家的回答会帮题库越猜越准</h3>
+        <ul>
+          <li>一局结束后（猜中，或没猜中后点选你的推角），会把「哪题怎么答 + 最终推角」以 <b>+1 计数</b>的形式记到本站服务器，用来微调「题目 × 角色」的概率表——和原作同一套学习算法（计数少时几乎不动原表，最多占 50% 权重）。</li>
+          <li>开始页新增开关「<b>把这次的回答以计数形式用于改进题库</b>」：取消勾选后该局不会发送，设置记在本机；开始页会显示「已学 N 条」。</li>
+          <li>新增「<b>隐私说明</b>」页：只传角色编号 / 题号 / 选项编号，不传姓名、IP、设备信息，不用 Cookie 与第三方统计，不接广告。</li>
+          <li>计数存在本站服务器（复用成绩服务的 8084 端口），按 IP 限流防刷，单个计数格有上限。</li>
+        </ul>
+      </article>
+
+      <article class="tl-item reveal">
+        <span class="tl-date">2026-12-23<span class="tl-tag">v2.6</span></span>
+        <h3>摸摸豪斯新游戏：猜推角</h3>
+        <ul>
+          <li>新增<b>猜推角</b>：心里想一位《世界计划》的角色，按直觉回答五档题，游戏用贝叶斯更新把候选角色的概率一步步收窄，最有把握时直接说出答案。</li>
+          <li>两种模式：<b>26 人</b>（5 个组合 20 人 + 6 位 Virtual Singer）与 <b>56 人</b>（再加上各世界的 30 位 Virtual Singer）。</li>
+          <li>玩法与算法移植自同人作品「あなたの推しキャラ当てます!!」：80 道想象题、信息增益选题、最多 30 题、3 次猜错后请你自己揭晓；去掉了原作的联机对战、排行榜与上传学习。</li>
+          <li>界面按 <b>endfield-ui</b>（终末地风味）重做：暖纸 + 墨 + 单一琥珀强调色、切角按钮、宽体 Saira 配黑体，浅深双主题、手机适配。</li>
+          <li>猜中后可展开「答题回顾」；支持退上一题、重新开始、数字键 1–5 作答；全部在浏览器本地计算，不联网。</li>
+
+        </ul>
+      </article>
+
+      <article class="tl-item reveal">
         <span class="tl-date">2026-12-22<span class="tl-tag">v2.5</span></span>
         <h3>新增「世界跳跳」小游戏</h3>
         <ul>
@@ -383,7 +417,7 @@
 <script src="assets/js/main.js?v=mw7abl21" defer></script>
 <script src="assets/js/chat.js?v=mw4mm9iv" defer></script>
 
-<script src="assets/js/theme.js?v=6"></script>
+<script src="assets/js/theme.js?v=7"></script>
 <script src="assets/js/motion.js?v=2" defer></script>
 </body>
 </html>
