@@ -1,6 +1,7 @@
 /* ==========================================================================
    花花Bot · 戳戳角色（4K 点击街机，纯原生 JS）
-   玩法参考开源项目 EatKano（MIT），支持 26 位站内头像切换、三种模式与本地最高分。
+   玩法参考开源项目 EatKano（MIT），支持 26 位站内头像切换、三种模式、
+   世界跳跳角色语音（sekai-hop/audio/chara）、凤笑梦 Wonderhoy 外链音效与本地最高分。
    ========================================================================== */
 (function () {
   "use strict";
@@ -10,6 +11,7 @@
   var NORMAL_SECONDS = 20;
   var VISIBLE_ROWS = 5;
   var COLS = 4;
+  var WONDERHOY_TAP_URL = "https://wonderhoyemu.github.io/EatKano/static/music/tap.mp3";
 
   var CHARS = [
     { slug: "minori",  name: "实乃里", color: "#ffccaa" },
@@ -39,6 +41,33 @@
     { slug: "meiko",   name: "MEIKO",  color: "#dd4444" },
     { slug: "kaito",   name: "KAITO",  color: "#3366cc" }
   ];
+
+  // 世界跳跳（sekai-hop/audio/chara/）中实际存在的角色语音文件映射
+  var VOICE_FILES = {
+    minori:  "sekai-hop/audio/chara/minori_1.mp3",
+    haruka:  "sekai-hop/audio/chara/haruka_1.mp3",
+    airi:    "sekai-hop/audio/chara/airi_1.mp3",
+    shizuku: "sekai-hop/audio/chara/shizuku_1.mp3",
+    ichika:  "sekai-hop/audio/chara/ichika_1.mp3",
+    saki:    "sekai-hop/audio/chara/saki_1.mp3",
+    honami:  "sekai-hop/audio/chara/honami_1.mp3",
+    shiho:   "sekai-hop/audio/chara/shiho_1.mp3",
+    kohane:  "sekai-hop/audio/chara/kohane_1.mp3",
+    an:      "sekai-hop/audio/chara/an_1.mp3",
+    akito:   "sekai-hop/audio/chara/akito_1.mp3",
+    toya:    "sekai-hop/audio/chara/toya_1.mp3",
+    tsukasa: "sekai-hop/audio/chara/tsukasa_1.mp3",
+    emu:     "sekai-hop/audio/chara/emu_1.mp3",
+    nene:    "sekai-hop/audio/chara/nene_1.mp3",
+    rui:     "sekai-hop/audio/chara/rui_1.mp3",
+    kanade:  "sekai-hop/audio/chara/kanade_1.mp3",
+    mafuyu:  "sekai-hop/audio/chara/mafuyu_1.mp3",
+    ena:     "sekai-hop/audio/chara/ena_1.mp3",
+    mizuki:  "sekai-hop/audio/chara/mizuki_1.mp3",
+    miku:    "sekai-hop/audio/chara/miku_mmj_1.mp3"
+  };
+
+  var SFX_MODES = { synth: true, voice: true, wonderhoy: true, off: true };
 
   var MODES = {
     normal:   { label: "限时 20s", desc: "20 秒内尽可能多点最底部一行的目标格，点错立即结束。" },
@@ -76,14 +105,20 @@
     char: "minori",
     mode: "normal",
     keys: ["d", "f", "j", "k"],
-    sound: true
+    sfxMode: "synth"
   };
 
-  var cfg = Object.assign({}, defaultCfg, loadJSON(STORE_CFG, {}));
+  var savedCfg = loadJSON(STORE_CFG, {});
+  var cfg = Object.assign({}, defaultCfg, savedCfg);
   if (!Array.isArray(cfg.keys) || cfg.keys.length !== COLS) {
     cfg.keys = defaultCfg.keys.slice();
   }
   if (!MODES[cfg.mode]) cfg.mode = "normal";
+  // 兼容旧配置中的 boolean sound 字段
+  if (!savedCfg.sfxMode && typeof savedCfg.sound === "boolean") {
+    cfg.sfxMode = savedCfg.sound ? "synth" : "off";
+  }
+  if (!SFX_MODES[cfg.sfxMode]) cfg.sfxMode = "synth";
 
   var bestData = loadJSON(STORE_BEST, {});
   function getBest(mode) {
@@ -102,10 +137,18 @@
     return changed;
   }
 
-  /* ---------------- 音效（Web Audio 合成） ---------------- */
+  function activeSfxMode() {
+    if (cfg.sfxMode === "wonderhoy" && cfg.char !== "emu") return "voice";
+    return cfg.sfxMode;
+  }
+
+  /* ---------------- 音效（Web Audio 合成 + 音频池） ---------------- */
   var audioCtx = null;
+  var audioPools = {}; // url -> { idx, list: HTMLAudioElement[], failed: boolean }
+  var POOL_SIZE = 5;
+
   function ensureAudio() {
-    if (!cfg.sound) return null;
+    if (cfg.sfxMode === "off") return null;
     if (!audioCtx) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
@@ -114,6 +157,46 @@
       audioCtx.resume().catch(function () {});
     }
     return audioCtx;
+  }
+
+  function getPool(url) {
+    if (!audioPools[url]) {
+      var list = [];
+      for (var i = 0; i < POOL_SIZE; i++) {
+        var a = new Audio();
+        a.preload = "auto";
+        a.src = url;
+        list.push(a);
+      }
+      audioPools[url] = { idx: 0, list: list, failed: false };
+    }
+    return audioPools[url];
+  }
+
+  function preloadUrl(url) {
+    if (!url) return;
+    getPool(url);
+  }
+
+  function playUrl(url, onFallback) {
+    if (!url) {
+      if (onFallback) onFallback();
+      return;
+    }
+    var pool = getPool(url);
+    var el = pool.list[pool.idx % POOL_SIZE];
+    pool.idx = (pool.idx + 1) % POOL_SIZE;
+    try {
+      el.currentTime = 0;
+      var p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          if (onFallback) onFallback();
+        });
+      }
+    } catch (e) {
+      if (onFallback) onFallback();
+    }
   }
 
   function playTone(freq, dur, type, vol, endFreq) {
@@ -133,16 +216,43 @@
     osc.stop(now + dur + 0.01);
   }
 
-  function sfxHit(combo) {
+  function sfxSynthHit(combo) {
     var base = 520 + Math.min(combo, 40) * 6;
     playTone(base, 0.065, "triangle", 0.11, base * 1.18);
   }
 
+  function sfxHit(combo) {
+    var mode = activeSfxMode();
+    if (mode === "off") return;
+    if (mode === "wonderhoy") {
+      playUrl(WONDERHOY_TAP_URL, function () {
+        playUrl(VOICE_FILES.emu, function () {
+          sfxSynthHit(combo);
+        });
+      });
+      return;
+    }
+    if (mode === "voice") {
+      var voiceUrl = VOICE_FILES[cfg.char];
+      if (voiceUrl) {
+        playUrl(voiceUrl, function () {
+          sfxSynthHit(combo);
+        });
+      } else {
+        sfxSynthHit(combo);
+      }
+      return;
+    }
+    sfxSynthHit(combo);
+  }
+
   function sfxMiss() {
+    if (activeSfxMode() === "off") return;
     playTone(170, 0.22, "sawtooth", 0.12, 95);
   }
 
   function sfxEnd() {
+    if (activeSfxMode() === "off") return;
     playTone(523, 0.11, "triangle", 0.1);
     setTimeout(function () { playTone(659, 0.11, "triangle", 0.1); }, 85);
     setTimeout(function () { playTone(784, 0.22, "triangle", 0.11); }, 170);
@@ -165,8 +275,10 @@
   var elCharNowImg = document.getElementById("tap-char-now-img");
   var elCharNowName = document.getElementById("tap-char-now-name");
   var elCharsGrid = document.getElementById("tap-chars");
+  var elSfxModes = document.getElementById("tap-sfx-modes");
+  var elSfxWonderhoy = document.getElementById("tap-sfx-wonderhoy");
+  var elSfxNote = document.getElementById("tap-sfx-note");
   var elKeybinds = document.getElementById("tap-keybinds");
-  var elSoundBtn = document.getElementById("tap-sound");
   var elRestartBtn = document.getElementById("tap-restart");
   var elBestList = document.getElementById("tap-best-list");
 
@@ -177,17 +289,58 @@
   var rafId = 0;
   var overAt = 0;
   var listeningCol = -1;
-  var queue = []; // queue[0] 是最底部活动行；元素为目标列 0..3
-  var rowNodes = []; // 与 queue 对齐的 DOM 行节点
+  var queue = [];
+  var rowNodes = [];
   var lastHitRow = null;
 
   function randomCol(prev) {
-    // 偶尔允许同列，但避免连续太多次同一列导致单调
     var c = Math.floor(Math.random() * COLS);
     if (c === prev && Math.random() < 0.45) {
       c = (c + 1 + Math.floor(Math.random() * (COLS - 1))) % COLS;
     }
     return c;
+  }
+
+  function renderSfxUI() {
+    var isEmu = cfg.char === "emu";
+    var mode = activeSfxMode();
+
+    if (elSfxWonderhoy) elSfxWonderhoy.hidden = !isEmu;
+    if (elSfxModes) {
+      elSfxModes.classList.toggle("has-wonderhoy", isEmu);
+      elSfxModes.querySelectorAll("[data-sfx]").forEach(function (btn) {
+        var on = btn.dataset.sfx === mode;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    if (!elSfxNote) return;
+    if (mode === "off") {
+      elSfxNote.textContent = "已静音";
+    } else if (mode === "synth") {
+      elSfxNote.textContent = "清脆合成音效（零延迟）";
+    } else if (mode === "wonderhoy") {
+      elSfxNote.textContent = "外部 Wonderhoy 音效（加载失败时自动回退到笑梦语音）";
+    } else if (mode === "voice") {
+      if (!VOICE_FILES[cfg.char]) {
+        elSfxNote.textContent = "世界跳跳暂无该角色语音，已自动使用合成音效";
+      } else if (cfg.char === "miku") {
+        elSfxNote.textContent = "当前使用世界跳跳语音：miku_mmj_1.mp3";
+      } else {
+        elSfxNote.textContent = "已启用世界跳跳角色语音";
+      }
+    }
+  }
+
+  function preloadActiveSfx() {
+    var mode = activeSfxMode();
+    if (mode === "voice" && VOICE_FILES[cfg.char]) {
+      preloadUrl(VOICE_FILES[cfg.char]);
+    } else if (mode === "wonderhoy") {
+      preloadUrl(WONDERHOY_TAP_URL);
+      preloadUrl(VOICE_FILES.emu);
+    }
   }
 
   function applyChar() {
@@ -197,17 +350,17 @@
     elCharNowImg.alt = ch.name;
     elCharNowName.textContent = ch.name;
 
-    var btns = elCharsGrid.querySelectorAll(".tap__char-btn");
-    btns.forEach(function (b) {
+    elCharsGrid.querySelectorAll(".tap__char-btn").forEach(function (b) {
       b.classList.toggle("is-active", b.dataset.slug === ch.slug);
     });
 
-    // 同步当前场上的头像
-    var imgs = rowsEl.querySelectorAll(".tap__tile img");
-    imgs.forEach(function (img) {
+    rowsEl.querySelectorAll(".tap__tile img").forEach(function (img) {
       img.src = avatarSrc(ch.slug);
       img.alt = ch.name;
     });
+
+    renderSfxUI();
+    preloadActiveSfx();
   }
 
   function renderChars() {
@@ -473,7 +626,6 @@
         hitCell.appendChild(pop);
       }
 
-      // 将旧底部行向下滑出后移除
       if (lastHitRow && lastHitRow.parentNode) {
         lastHitRow.parentNode.removeChild(lastHitRow);
       }
@@ -484,14 +636,12 @@
       queue.shift();
       rowNodes.shift();
 
-      // 追加新行到顶部
       var newCol = randomCol(queue[queue.length - 1]);
       queue.push(newCol);
       var newNode = buildRow(newCol, VISIBLE_ROWS, true);
       rowNodes.push(newNode);
       rowsEl.appendChild(newNode);
 
-      // 强制 reflow 后再驱动平移，避免新行跳动
       void newNode.offsetHeight;
       newNode.classList.remove("is-new");
 
@@ -519,10 +669,8 @@
     var cell = e.target.closest(".tap__cell");
     if (!cell) return;
     var row = cell.closest(".tap__row");
-    // 支持点底部行，或者任意行的对应列都算作该列按键
     var col = Number(cell.dataset.col);
     if (row && Number(row.dataset.row) !== 0) {
-      // 只忽略误点非最底行的其他格子
       return;
     }
     e.preventDefault();
@@ -534,7 +682,6 @@
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
 
-    // 改键监听状态
     if (listeningCol >= 0) {
       e.preventDefault();
       var k = e.key.toLowerCase();
@@ -591,6 +738,20 @@
     });
   });
 
+  if (elSfxModes) {
+    elSfxModes.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-sfx]");
+      if (!btn) return;
+      var sfx = btn.dataset.sfx;
+      if (!SFX_MODES[sfx]) return;
+      cfg.sfxMode = sfx;
+      saveJSON(STORE_CFG, cfg);
+      renderSfxUI();
+      preloadActiveSfx();
+      if (sfx !== "off") sfxHit(10);
+    });
+  }
+
   elKeybinds.addEventListener("click", function (e) {
     var btn = e.target.closest(".tap__key-btn");
     if (!btn) return;
@@ -603,14 +764,6 @@
     });
   });
 
-  elSoundBtn.addEventListener("click", function () {
-    cfg.sound = !cfg.sound;
-    saveJSON(STORE_CFG, cfg);
-    elSoundBtn.textContent = cfg.sound ? "音效：开" : "音效：关";
-    elSoundBtn.setAttribute("aria-pressed", String(!cfg.sound));
-    if (cfg.sound) sfxHit(10);
-  });
-
   elRestartBtn.addEventListener("click", function () {
     resetBoard();
     overlay.classList.remove("is-on");
@@ -619,8 +772,6 @@
   });
 
   /* ---------------- 初始化 ---------------- */
-  elSoundBtn.textContent = cfg.sound ? "音效：开" : "音效：关";
-  elSoundBtn.setAttribute("aria-pressed", String(!cfg.sound));
   renderChars();
   renderKeys();
   renderModes();

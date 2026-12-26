@@ -458,6 +458,24 @@
   line-height: 1.45;
 }
 
+.tap__sfx-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.tap__sfx-modes.has-wonderhoy {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.tap__sfx-note {
+  margin: 0.45rem 0 0.7rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+  min-height: 1.1em;
+}
+
 /* 角色选择器 */
 .tap__char-now {
   display: flex;

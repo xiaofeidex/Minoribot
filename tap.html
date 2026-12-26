@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#fdf8f4">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/main.css?v=mweu9ad7">
-<link rel="stylesheet" href="assets/css/tap.css?v=1">
+<link rel="stylesheet" href="assets/css/tap.css?v=2">
 <meta property="og:type" content="website">
 <meta property="og:title" content="戳戳角色 · 摸摸豪斯 | 花花Bot">
 <meta property="og:description" content="戳戳角色：4 列下落式点击小游戏，默认花里实乃里，可切换 26 位角色头像，支持限时 / 无尽 / 练习三种模式。">
@@ -120,10 +120,16 @@
         </div>
 
         <div class="tap__panel">
-          <h2>键位与控制 <span class="tap__panel-tag">KEYS</span></h2>
+          <h2>音效与控制 <span class="tap__panel-tag">SFX &amp; KEYS</span></h2>
+          <div class="tap__sfx-modes" id="tap-sfx-modes" role="group" aria-label="戳戳音效选择">
+            <button type="button" class="tap__mode-btn" data-sfx="synth">合成音</button>
+            <button type="button" class="tap__mode-btn" data-sfx="voice">角色语音</button>
+            <button type="button" class="tap__mode-btn" data-sfx="wonderhoy" id="tap-sfx-wonderhoy" hidden>Wonderhoy</button>
+            <button type="button" class="tap__mode-btn" data-sfx="off">静音</button>
+          </div>
+          <p class="tap__sfx-note" id="tap-sfx-note"></p>
           <div class="tap__keybinds" id="tap-keybinds"></div>
           <div class="tap__controls-row">
-            <button class="btn btn--ghost btn--sm" id="tap-sound" type="button" aria-pressed="false">音效：开</button>
             <button class="btn btn--ghost btn--sm" id="tap-restart" type="button">重新开始</button>
           </div>
         </div>
@@ -248,7 +254,7 @@
 </div>
 <script src="assets/js/main.js?v=mw7abl21" defer></script>
 <script src="assets/js/chat.js?v=mw4mm9iv" defer></script>
-<script src="assets/js/tap.js?v=1" defer></script>
+<script src="assets/js/tap.js?v=2" defer></script>
 <script src="assets/js/theme.js?v=8"></script>
 <script src="assets/js/motion.js?v=2" defer></script>
 </body>
