@@ -636,6 +636,78 @@ python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua                     # 
 
 **验证**：`games.html` 卡片顺序正确、封面 760×399 加载正常、链接 `_blank` + `rel=noopener`；1440×950 与 390×844 无横向滚动；0 报错、0 失败请求。
 
+### 39. 摸摸豪斯：新增「戳戳角色」小游戏（2026-12-26，远程提交补记）
+
+远程两次提交（`3f12711` 新增、`8ec6fb6` 音效）加入的 4 列下落式点击小游戏，补一条维护记录。
+
+| 文件 | 改动 |
+|---|---|
+| `tap.html` / `assets/css/tap.css` / `assets/js/tap.js` | 新增：4 列下落点击；26 位角色头像可选（默认花里实乃里）；限时 20s / 无尽 / 练习；实时 CPS、最高分与最佳 CPS 存本地；四键键位（默认 D F J K）可改；音效 4 档：合成音 / 角色语音（`sekai-hop/audio/chara/` 21 个 mp3）/ Wonderhoy（仅凤笑梦；外链 `wonderhoyemu.github.io/.../tap.mp3`，失败回退笑梦语音）/ 静音 |
+| `assets/img/tap-cover.svg` | 新增封面 |
+| `games.html` / `assets/js/theme.js` | 卡片加入（猜推角之后）；计数 8 → **9 款游戏**，`PAGES` 加 `tap.html`，`theme.js?v=8`（13 个 html） |
+| `changelog.html` | v2.9 |
+
+### 40. KTV 曲库更新到 jp-master 7.2.0.40 + 补齐 769 / 841 逐字轴 + 全库逐字轴体检（2026-12-29）
+
+业主：之前 769《PERFECT GREEN。》、841《ダンサーインザバニー》没有 `words[]`，只能「句内均匀推进」；
+现在歌曲和时间轴都有更新，去 update 一下，并检查所有歌曲的逐字轴是否对得上。
+
+**流水线（依次执行）**
+
+```powershell
+python docs\ktv-kit\scripts\build_all.py --site C:\huahua            # 拉 3 首新歌（旧文件自动跳过）
+python docs\ktv-kit\scripts\rebuild_index.py --site C:\huahua        # 索引 741 → 744 首（7.2.0.40）
+python docs\ktv-kit\scripts\backfill_words.py --site C:\huahua       # 769/841 补 words（45 行）；473 行时间修复
+python docs\ktv-kit\scripts\fetch_bpm.py --site C:\huahua            # 744/744 官方 BPM
+python docs\ktv-kit\scripts\check_words.py --site C:\huahua          # 新增：逐字轴体检
+python docs\ktv-kit\scripts\verify_data.py --site C:\huahua          # 全库自检（已修好 noLyrics 兼容）
+```
+
+**改了什么**
+
+| 文件 | 改动 |
+|---|---|
+| `assets/data/ktv/{778,827,856}.json` | 新歌：778《キラー（REMIX）》48 行 / 827《まるで二重振り子のセカイ！》39 行 / 856《BOSS》19 行；三首上游自带完整 words（48/39/19） |
+| `assets/data/ktv-index.json` | 741 → **744** 首（+3 新歌；388 / 709 限时下架移出索引，旧文件留盘）；`version` 7.2.0.11 → **7.2.0.40**；744 首全有 BPM |
+| `assets/data/ktv/{769,841}.json` | 逐字轴补全（769 12/12 行、841 33/33 行，来自上游 `words[]`）；**行时间恢复为 jp-master**（原为 game.lrc，句末与逐字轴差最多 6s，会截断尾音）；恢复后 words 首尾与行首尾完全一致（dStart / dEnd = 0.00）；`timingSource: jp-master` |
+| `assets/data/ktv/473.json` | backfill 自动修复 `game.lrc:line` 被平均切坏的行时间（恢复 jp-master） |
+| `assets/data/ktv/245.json` | 仅第 8 行用字同步世界版（大胆不敵 → 大胆不適）；保留原 words（10 字逐字轴）/ ruby / romajiSource |
+| `docs/ktv-kit/scripts/check_words.py` | **新增**全库逐字轴体检：结构（from/to、时间）、覆盖、首字与行起点偏差（ktv.js `hasExactWordTiming` 的 1.2s 门槛）、越界、倒退、零时长字；可 `--verbose` / `--json` |
+| `docs/ktv-kit/scripts/verify_data.py` | 修好对 noLyrics 纯音乐（无文件）、限时下架旧文件（388/709）、`virtual_singer` vocalType 的兼容；音源与歌词 assetbundle 不同改为提示（110、578 已知） |
+
+**为什么没有全量重跑 fetch_sekai_lyrics**：`--dry-run` 显示只有 5 首会「覆盖」（245/499/625/769/841）。
+实跑后 769/841 的行数被换成 16/44 行且丢掉行时间与大部分 words（世界版断句不同）→ 已回退；499/625 只丢 `romajiSource`、无实质收益 → 已回退；
+245 只保留那一处世界版用字修正。其余 399 首「已有分唱」不动。
+
+**体检结果（check_words.py）**
+
+- 索引 744 首：有词 730 首 / 纯音乐 14 首；磁盘另有 388、709 两个限时下架旧文件（不入索引）
+- 行 **22568** ｜ 有 words **22096（97.9%）** ｜ 缺 words **472 行 / 135 首**
+- 结构 / 时间硬错 **0**（from/to 越界、时间非数字、start>end、倒序 = 0）
+- ⚠ 首字与行起点偏差 >1.2s（前端走「句内线性推进」而不是逐字）：**99 行 / 59 首**（多为历史 game.lrc 重排与逐字轴来源不同；例：41、84、148、186、387）
+- ⚠ 首字早于句首 0.3s+：287 行 ｜ 末字晚于句末 0.5s+：714 行 ｜ 首字落在句末之后：15 行 ｜ 时间倒退：29 行 ｜ 零时长字：376 行
+- 有演唱字没被 words 覆盖（标点不算）：442 行
+
+**更新前 → 更新后**：曲库 741 → 744 首；有词曲目 727 → 730 首；无 words 的歌 2 首（769/841）→ **0 首**；
+有 words 的行 21943 → **22096**（97.7% → 97.9%）。所有 songs 都有 words；472 行缺词 + 99 行偏差是历史遗留，未在本次强改（涉及逐首判断时间轴基准）。
+
+**验证**：`verify_data.py` 通过（版本 7.2.0.40 / 744 首 / 26 角色 / 892 卡面 / 分唱 721 首有分唱）；`check_words.py` 硬错 0；
+`769/841` 逐行 `words[0].start == line.start`、`words[-1].end == line.end`；新歌 778/827/856 行时间与 game.lrc 首行起点一致（11.486 / 11.199 / 22.197）。
+
+**追加（2026-12-29 晚）：811《ヘレディティ》补上世界版分唱**
+
+业主指出 811 没有「分词」。查：它 words[]（逐字轴）是有的（36/36 行、全部通过 1.2s 门限）；缺的是**分唱**——
+36 行每行 5 人全唱，`performerSource: sekai-ensemble-fallback`，是 9 首「全员兜底」之一（其余 8 首确有真分唱，仅带 segFallback 标记）。
+
+- 原因：`fetch_sekai_lyrics.py` 只认 exmeaning 的 `rendition.game.lines`；811 只有 `full`（63 行 / 598 字，包含 2 段本站 36 行版本没有的歌词），
+  所以自动脚本判「无可用世界版分唱」。
+- 处理：把 811 的 36 行与 exmeaning `sekai.full.lines` 做字符流 `SequenceMatcher` 对齐 → 35 行唯一精确映射，1 行（積み上げる/積み上がる）按相似度 0.89 映射；
+  用 ex 对应行的 `segments.performerIds` 回填本站行。逐行 segments 的 text 用本站原文（多段行「今、」+「幕が上がりだす！」正好拼出原文）；ruby 兼容。
+- 结果：36 行 → 26 行独唱 + 10 行合唱（含 1 行 2 段混排）；`performerSource: exmeaning-sekai`；`ktv-index.json` 去掉 811 的 `segFallback`；
+  verify_data「全员兜底」9 → **8 首**、有分唱 721 → 722。`ktv.html?id=811` 实测歌词 5 种角色颜色（15/13/16/14/24）、徽章消失、0 报错。
+- 只改了 `assets/data/ktv/811.json` + `ktv-index.json`（segFallback）；没有动 words[] / 行时间。
+
+
 ## 还没做的
 
 - ~~`changelog.html` 没补条目~~ → 2026-12-04 已补 **v2.0**（见第 18 节）

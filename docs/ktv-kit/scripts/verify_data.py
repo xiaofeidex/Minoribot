@@ -28,7 +28,14 @@ def main():
     by_id = {s["id"]: s for s in songs}
     files = {p.stem: p for p in (data / "ktv").glob("*.json")}
     assert index["count"] == len(by_id) == len(songs), "索引计数不一致或存在重复 ID"
-    assert set(files) == {str(mid) for mid in by_id}, "索引和歌词文件未一一对应"
+    # 纯音乐（noLyrics）没有歌词文件；限时下架的旧文件允许留在磁盘上（不在索引里）
+    lyric_ids = {str(mid) for mid, s in by_id.items() if not s.get("noLyrics")}
+    assert lyric_ids <= set(files), ("索引里标了有歌词的曲目缺歌词文件", sorted(lyric_ids - set(files)))
+    extras = set(files) - lyric_ids
+    assert all(int(x) not in by_id for x in extras), ("索引里 noLyrics 的曲目不该有歌词文件", sorted(extras))
+    no_lyrics = [mid for mid, s in by_id.items() if s.get("noLyrics")]
+    for mid in no_lyrics:
+        assert by_id[mid].get("lines", 0) == 0, (mid, "noLyrics 却有句数")
 
     colors = read_json(data / "ktv-colors.json")
     cards = read_json(data / "ktv-cards.json")
@@ -41,9 +48,15 @@ def main():
 
     cast, units, versions, timing, split = (Counter() for _ in range(5))
     guests = Counter()
+    asset_mismatch = []
     samples = {int(mid) for mid in args.head.split(",") if mid}
     assert samples <= by_id.keys(), "抽查 ID 必须存在于索引"
     for mid, song in by_id.items():
+        if song.get("noLyrics") or str(mid) not in files:
+            # 纯音乐或上游尚无歌词：没有歌词文件，跳过逐句检查
+            assert song.get("noLyrics") or song.get("pendingLyrics"), (mid, "缺歌词文件却未标 noLyrics/pendingLyrics")
+            units[song["unit"]] += 1
+            continue
         lyric = read_json(files[str(mid)])
         lines = lyric["lines"]
         duration = lyric["duration"]
@@ -53,8 +66,10 @@ def main():
         assert song["title"] and song["unit"] in (GROUP_TAGS | {"vocaloid", "other"}), mid
         assert song["audio"].startswith(ASSETS + "/ondemand/music/long/"), (mid, "audio")
         assert song["jacket"].startswith(ASSETS + "/startapp/music/jacket/"), (mid, "jacket")
-        assert song["audio"].endswith("/%s.mp3" % lyric["assetbundle"]), (mid, "assetbundle")
-        assert song["vocalType"] in {"sekai", "original_song", "another_vocal"}, (mid, "vocalType")
+        if not song["audio"].endswith("/%s.mp3" % lyric["assetbundle"]):
+            # 演唱版本不同（例如 index 用 original_song 音源、歌词取自 virtual_singer 版）——记录，不判失败
+            asset_mismatch.append((mid, lyric.get("assetbundle"), song["audio"].rsplit("/", 1)[-1]))
+        assert song["vocalType"] in {"sekai", "original_song", "another_vocal", "virtual_singer", "instrumental"}, (mid, "vocalType")
         fallback = lyric.get("performerSource") == "sekai-ensemble-fallback" or lyric.get("segFallback") is True
         assert song.get("segFallback", False) == (song["vocalType"] == "sekai" and fallback), mid
         ids = {p["performerId"] for p in performers}
@@ -97,6 +112,9 @@ def main():
                        len(ids), response.status, response.headers.get_content_type()))
 
     print("版本", index["version"], "曲目", len(songs), "官方角色", len(cast), "卡面", sum(map(len, cards.values())))
+    print("纯音乐(noLyrics)", len(no_lyrics), "首；磁盘上未入库的旧文件", sorted(extras))
+    if asset_mismatch:
+        print("音源/歌词 assetbundle 不同（已知，不影响）：", asset_mismatch)
     for name, counts in [("团体", units), ("演唱版本", versions), ("分唱", split), ("时间轴", timing), ("客串演唱者", guests)]:
         print(name, dict(sorted(counts.items())))
 

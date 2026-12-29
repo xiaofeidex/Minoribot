@@ -139,7 +139,7 @@
   /* ---------------- 圆盘导航 ---------------- */
   var SECTIONS = [
     { id: "home",    no: "01", name: "首页",     en: "HOME",      href: "index.html",    sub: "01 / 花里实乃里",   icon: ICONS.cube },
-    { id: "songs",   no: "02", name: "歌曲一览", en: "SONGS",     href: "songs.html",    sub: "02 / 741 首全曲库", icon: ICONS.music },
+    { id: "songs",   no: "02", name: "歌曲一览", en: "SONGS",     href: "songs.html",    sub: "02 / 744 首全曲库", icon: ICONS.music },
     { id: "games",   no: "03", name: "摸摸豪斯", en: "GAMES",     href: "games.html",    sub: "03 / 09 款小游戏",  icon: ICONS.gamepad },
     { id: "log",     no: "04", name: "更新日志", en: "CHANGELOG", href: "changelog.html", sub: "04 / 版本记录",    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>' },
     { id: "display", no: "05", name: "效果展示", en: "DISPLAY",   href: "display.html",  sub: "05 / 效果预览",     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>' },

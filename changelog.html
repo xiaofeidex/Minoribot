@@ -64,6 +64,27 @@
   <div class="container">
     <div class="timeline">
       <article class="tl-item tl-item--current reveal">
+        <span class="tl-date">2026-12-29<span class="tl-tag">v2.11</span></span>
+        <h3>ヘレディティ（811）补上世界版分唱</h3>
+        <ul>
+          <li><b>ヘレディティ</b> 之前 36 行全是「全员齐唱」兜底（5 人每行都亮）；上游的世界版分词现在有了，已按文本对齐套用到本站的 36 行上。</li>
+          <li>现在：<b>26 行独唱</b>（寧々 / 司 / 笑梦 / 类 / 巡音）＋ <b>10 行合唱</b>；其中一行「今、幕が上がりだす！」还会先亮巡音、再切到笑梦＋寧々＋类。全员兜底剩 <b>8 首</b>。</li>
+          <li>逐字时间轴 <code>words[]</code> 不受影响（36/36 行、time 完全对得上）；顺带把「全员兜底」徽章去掉了。</li>
+        </ul>
+      </article>
+
+      <article class="tl-item reveal">
+        <span class="tl-date">2026-12-29<span class="tl-tag">v2.10</span></span>
+        <h3>KTV 曲库更新：3 首新歌 + 补上 769 / 841 的逐字时间轴</h3>
+        <ul>
+          <li>曲库数据更新到 jp-master <b>7.2.0.40</b>：<b>741 → 744 首</b>，新增 <b>《キラー（REMIX）》</b>、<b>《まるで二重振り子のセカイ！》</b>、<b>《BOSS》</b>；限时下架的 388 / 709 移出索引（旧文件保留）。</li>
+          <li>之前没有 <code>words[]</code>、只能「句内均匀推进」扫色的两首——<b>769《PERFECT GREEN。》</b>与 <b>841《ダンサーインザバニー》</b>——上游终于放出逐字轴：12 + 33 行全部补齐。</li>
+          <li>顺便把这两首的行时间恢复为 jp-master（与逐字轴完全对齐，句末不再被 game.lrc 截断）；473 的行时间也一并修正；245 一句用字同步为世界版「大胆不適」。</li>
+          <li>全库逐字轴体检（新增 <code>docs/ktv-kit/scripts/check_words.py</code>）：730 首有词曲目、22568 行，其中 <b>22096 行（97.9%）</b>有 words，结构与时间硬错 <b>0</b>；仍有 472 行（135 首）没有 words、99 行（59 首）首字与行起点偏差过大，列入待修清单。</li>
+        </ul>
+      </article>
+
+      <article class="tl-item reveal">
         <span class="tl-date">2026-12-26<span class="tl-tag">v2.9</span></span>
         <h3>摸摸豪斯新增「戳戳角色」</h3>
         <ul>
@@ -427,7 +448,7 @@
 <script src="assets/js/main.js?v=mw7abl21" defer></script>
 <script src="assets/js/chat.js?v=mw4mm9iv" defer></script>
 
-<script src="assets/js/theme.js?v=8"></script>
+<script src="assets/js/theme.js?v=9"></script>
 <script src="assets/js/motion.js?v=2" defer></script>
 </body>
 </html>
